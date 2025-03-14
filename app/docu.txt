@@ -1,0 +1,120 @@
+Documentation du projet VTC Website
+Vue d'ensemble
+Ce projet est une application web dédiée à un service de VTC (Voiture de Transport avec Chauffeur) permettant aux utilisateurs de réserver des courses, de gérer leurs réservations, et d'effectuer des paiements en ligne. L'application est construite avec Next.js et utilise une architecture moderne orientée composants.
+Technologies utilisées
+Frontend : Next.js, React, TypeScript, Tailwind CSS
+State Management : Zustand
+Authentification : NextAuth.js
+Base de données : MongoDB avec Mongoose
+Cartes et géolocalisation : Google Maps API
+Paiement : Stripe
+Animations : Framer Motion
+Emails : Nodemailer, Resend
+Validation : Zod
+Structure du projet
+
+├── app/
+│   ├── (routes)/                 # Pages de l'application
+│   │   ├── about/                # Page À propos
+│   │   ├── auth/                 # Pages d'authentification
+│   │   ├── booking/              # Pages de réservation
+│   │   ├── history/              # Historique des réservations
+│   │   ├── profile/              # Profil utilisateur
+│   │   └── testimonials/         # Témoignages
+│   ├── api/                      # API routes
+│   │   ├── auth/                 # Authentification API
+│   │   ├── booking/              # API de réservation
+│   │   ├── confirm-booking/      # Confirmation de réservation
+│   │   ├── payment/              # API de paiement
+│   │   ├── reservations/         # Gestion des réservations
+│   │   ├── reviews/              # Avis des utilisateurs
+│   │   ├── user/                 # Gestion des utilisateurs
+│   │   └── verify-payment/       # Vérification des paiements
+│   ├── components/               # Composants React
+│   │   ├── booking/              # Composants de réservation
+│   │   ├── common/               # Composants communs
+│   │   ├── emails/               # Templates d'emails
+│   │   ├── home/                 # Composants de la page d'accueil
+│   │   ├── maps/                 # Composants de cartes
+│   │   ├── payment/              # Composants de paiement
+│   │   ├── profile/              # Composants du profil
+│   │   ├── providers/            # Providers React
+│   │   ├── reservations/         # Gestion des réservations
+│   │   ├── reviews/              # Composants d'avis
+│   │   ├── testimonials/         # Composants de témoignages
+│   │   └── ui/                   # Composants d'interface
+│   ├── hooks/                    # Hooks personnalisés
+│   ├── lib/                      # Fonctions utilitaires
+│   │   ├── config/               # Configuration
+│   │   ├── email/                # Utilitaires d'email
+│   │   ├── mongodb/              # Configuration MongoDB
+│   │   ├── utils/                # Fonctions d'aide
+│   │   └── validation/           # Schémas de validation
+│   ├── models/                   # Modèles de données
+│   │   └── Booking.ts            # Modèle de réservation
+│   ├── store/                    # Gestion d'état global
+│   └── types/                    # Types TypeScript
+├── public/                       # Fichiers statiques
+
+Fonctionnalités clés
+Basé sur le fichier features.txt et l'exploration du code, les fonctionnalités principales sont :
+Système de réservation de courses
+Formulaire de réservation avec sélection d'adresses
+Calcul automatique des prix
+Visualisation des trajets sur une carte interactive
+Gestion des réservations
+Historique des réservations
+Statut des réservations (en attente, confirmé, terminé)
+Système de notification
+Notifications pour les clients
+Notifications pour les chauffeurs
+Système d'autocomplétion des adresses
+Utilise l'API Google Places pour suggérer des adresses
+Système de paiement
+Intégration avec Stripe
+Vérification des paiements
+Système de fidélité par points
+Accumulation de points pour les clients récurrents
+Possibilité d'utiliser des points pour des réductions
+Authentification des utilisateurs
+Inscription et connexion
+Gestion des profils utilisateurs
+
+Modèles de données
+Réservation (Booking)
+
+interface IBooking extends Document {
+  userId: mongoose.Types.ObjectId;
+  pickupAddress: string;
+  dropoffAddress: string;
+  date: Date;
+  time: string;
+  passengers: number;
+  price: number;
+  status: 'pending' | 'confirmed' | 'completed';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+Flux de réservation
+L'utilisateur se connecte ou s'inscrit
+Il remplit un formulaire de réservation avec :
+Adresse de départ
+Adresse d'arrivée
+Date et heure
+Nombre de passagers
+Le système calcule le prix
+L'utilisateur procède au paiement via Stripe
+Une confirmation est envoyée par email
+La réservation est enregistrée dans le système
+Interface utilisateur
+L'interface utilisateur est construite avec Tailwind CSS et présente un design moderne avec :
+Une page d'accueil attrayante avec une vidéo en arrière-plan
+
+Des animations de défilement avec Framer Motion
+Une interface de carte interactive pour visualiser les trajets
+Des formulaires intuitifs pour la réservation
+APIs et Intégrations
+Google Maps : Pour l'affichage des cartes et le calcul des distances
+Stripe : Pour le traitement des paiements
+MongoDB : Pour le stockage des données

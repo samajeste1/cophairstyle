@@ -1,0 +1,3 @@
+soucis a regler:
+    - dans le dashboard staff : 
+        dans l'onglet Services --> il y'a  Services et Disponibilités --> le calendrier ou on s'occuper des Disponibilités pour ajouter et retirer ne fonctionne pas bien , il faut que les rdv pris qu'ils soient en attente,confirmé soit affiché en orange et les terminé en bleu, vert pour les disponibilté prennable par les clients et gris pour les créneaux qui ne sont pas prennable
