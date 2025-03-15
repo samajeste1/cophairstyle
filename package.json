@@ -1,6 +1,6 @@
 {
-  "name": "vtc-website-ismail",
-  "version": "0.1.0",
+  "name": "cophairstyle",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,10 @@
     "migrate": "ts-node scripts/migrate-bookings.ts",
     "clean-staff": "ts-node scripts/clean-staff-data.ts",
     "update-bookings": "ts-node scripts/update-bookings-user-info.ts",
-    "generate-invoices": "ts-node scripts/generate-invoices.ts"
+    "generate-invoices": "ts-node scripts/generate-invoices.ts",
+    "fix-user-data": "ts-node scripts/fix-user-data.ts",
+    "recalculate-points": "node scripts/recalculate-points.js",
+    "deploy-sync": "node scripts/deploy-sync.js"
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.7.4",

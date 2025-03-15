@@ -1,6 +1,7 @@
 'use client';
 
 import { SessionProvider } from 'next-auth/react';
+import AutoSync from '@/app/components/AutoSync';
 
 export default function ClientProvider({ 
   children 
@@ -9,6 +10,7 @@ export default function ClientProvider({
 }) {
   return (
     <SessionProvider refetchInterval={0}>
+      <AutoSync />
       {children}
     </SessionProvider>
   );

@@ -1,27 +1,39 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
+import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/lib/utils/authOptions';
-import dbConnect from '@/app/lib/dbConnect';
+import { getEnhancedDbClient } from '@/app/lib/mongodb/enhancedClient';
+import { recalculateUserPoints } from '@/app/lib/middleware/userDataSync';
 import mongoose from 'mongoose';
 import { sendEmail } from '@/app/lib/email/index';
 // Importer les modèles directement
 import { User } from '@/app/models/User';
 import Service from '@/app/models/Service';
 import Booking from '@/app/models/Booking';
+import { ObjectId } from 'mongodb';
 
 export async function POST(request: Request) {
   try {
     // Vérifier l'authentification
     const session = await getServerSession(authOptions);
-    if (!session || !session.user.isStaff) {
+    
+    if (!session?.user?.email) {
       return NextResponse.json(
         { error: 'Non autorisé' },
         { status: 401 }
       );
     }
 
+    // Vérifier que l'utilisateur est un staff
+    if (!(session.user as any).isStaff) {
+      return NextResponse.json(
+        { error: 'Accès restreint au personnel' },
+        { status: 403 }
+      );
+    }
+
     // Récupérer l'ID de la réservation
     const { bookingId } = await request.json();
+    
     if (!bookingId) {
       return NextResponse.json(
         { error: 'ID de réservation manquant' },
@@ -29,15 +41,16 @@ export async function POST(request: Request) {
       );
     }
 
-    await dbConnect();
+    // Établir la connexion à la base de données
+    const client = await getEnhancedDbClient();
+    const db = client.db();
     
-    // Utiliser directement mongoose.model pour éviter les problèmes de type
-    const BookingModel = mongoose.models.Booking;
-    const UserModel = mongoose.models.User;
-    const ServiceModel = mongoose.models.Service;
+    // Utiliser directement la collection MongoDB au lieu du modèle Mongoose
+    const bookingsCollection = db.collection('bookings');
     
-    const booking = await BookingModel.findOne({ _id: bookingId });
-
+    // Récupérer la réservation
+    const booking = await bookingsCollection.findOne({ _id: new ObjectId(bookingId) });
+    
     if (!booking) {
       return NextResponse.json(
         { error: 'Réservation non trouvée' },
@@ -45,65 +58,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // Vérifier que la réservation est confirmée
-    if (booking.status !== 'confirmed') {
+    // Vérifier si la réservation est déjà complétée
+    if (booking.status === 'completed') {
       return NextResponse.json(
-        { error: 'La réservation doit être confirmée pour être marquée comme terminée' },
+        { error: 'Cette réservation est déjà marquée comme terminée' },
         { status: 400 }
       );
     }
 
-    // Attribuer les points de fidélité si la réservation a un userId et un serviceId
+    // Attribuer les points de fidélité si la réservation a un userId
     if (booking.userId) {
       console.log('Attribution des points de fidélité...');
-      console.log('Données de la réservation:', JSON.stringify({
-        id: booking._id,
-        userId: booking.userId,
-        serviceId: booking.serviceId,
-        serviceDetails: booking.serviceDetails
-      }));
       
       try {
-        const user = await UserModel.findOne({ _id: booking.userId });
-        const service = booking.serviceDetails ? null : await ServiceModel.findOne({ _id: booking.serviceId });
-        
-        // Utiliser les points du service ou des détails du service
-        const pointsToAdd = service ? service.points : (booking.serviceDetails?.points || 0);
-        
-        console.log('Utilisateur trouvé:', user ? 'Oui' : 'Non', user ? `(ID: ${user._id}, Email: ${user.email})` : '');
-        console.log('Points à attribuer:', pointsToAdd);
-        
-        if (user && pointsToAdd > 0) {
-          console.log(`Points actuels de l'utilisateur: ${user.points || 0}`);
-          
-          // Ajouter les points au total de l'utilisateur
-          user.points = (user.points || 0) + pointsToAdd;
-          console.log(`Nouveaux points de l'utilisateur: ${user.points}`);
-          
-          // Vérifier si l'historique des points existe, sinon le créer
-          if (!user.pointsHistory) {
-            user.pointsHistory = [];
-            console.log('Création de l\'historique des points');
-          }
-          
-          // Ajouter l'entrée dans l'historique des points
-          const historyEntry = {
-            date: new Date(),
-            points: pointsToAdd,
-            serviceId: booking.serviceId,
-            serviceName: booking.serviceDetails?.name || (service ? service.name : 'Service inconnu'),
-            bookingId: booking._id
-          };
-          console.log('Ajout dans l\'historique:', historyEntry);
-          
-          user.pointsHistory.push(historyEntry);
-          await user.save();
-          
-          console.log(`Points attribués: ${pointsToAdd} à l'utilisateur ${user.email}`);
-          console.log(`Nouveaux points totaux: ${user.points}`);
-        } else {
-          console.log('Impossible d\'attribuer les points: utilisateur non trouvé ou points à 0');
-        }
+        // Utiliser notre fonction de recalcul des points
+        await recalculateUserPoints(client, booking.userId.toString());
+        console.log('Points de fidélité recalculés avec succès');
       } catch (pointsError) {
         console.error('Erreur lors de l\'attribution des points:', pointsError);
       }
@@ -112,12 +82,27 @@ export async function POST(request: Request) {
     }
 
     // Mettre à jour le statut de la réservation
-    booking.status = 'completed';
-    booking.completedAt = new Date();
-    booking.completedBy = session.user.email;
-    await booking.save();
+    const now = new Date();
+    const updateResult = await bookingsCollection.updateOne(
+      { _id: new ObjectId(bookingId) },
+      { 
+        $set: {
+          status: 'completed',
+          completedAt: now,
+          completedBy: session.user.email,
+          updatedAt: now
+        } 
+      }
+    );
     
-    console.log('Réservation mise à jour avec succès:', booking._id);
+    if (updateResult.modifiedCount === 0) {
+      return NextResponse.json(
+        { error: 'Impossible de mettre à jour la réservation' },
+        { status: 500 }
+      );
+    }
+    
+    console.log('Réservation mise à jour avec succès:', bookingId);
 
     // Envoyer l'email de fin de service au client
     try {
@@ -150,14 +135,17 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({
-      success: true,
       message: 'Réservation marquée comme terminée avec succès',
-      booking: booking
+      booking: {
+        _id: bookingId,
+        status: 'completed',
+        completedAt: now
+      }
     });
   } catch (error) {
-    console.error('Erreur lors de la finalisation de la réservation:', error);
+    console.error('Erreur lors de la complétion de la réservation:', error);
     return NextResponse.json(
-      { error: 'Une erreur est survenue lors de la finalisation' },
+      { error: 'Une erreur est survenue lors de la complétion de la réservation' },
       { status: 500 }
     );
   }

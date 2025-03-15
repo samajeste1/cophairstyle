@@ -4,9 +4,9 @@ import mongoose, { Document } from 'mongoose';
 interface PointsHistoryEntry {
   date: Date;
   points: number;
-  serviceId: mongoose.Types.ObjectId;
+  serviceId: mongoose.Types.ObjectId | string;
   serviceName: string;
-  bookingId: mongoose.Types.ObjectId;
+  bookingId: mongoose.Types.ObjectId | string;
 }
 
 export interface IUser extends Document {
@@ -19,7 +19,7 @@ export interface IUser extends Document {
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
   points: number;
-  pointsHistory?: PointsHistoryEntry[];
+  pointsHistory: PointsHistoryEntry[];
   role: 'user' | 'driver' | 'admin';
   createdAt: Date;
   updatedAt: Date;
@@ -44,7 +44,7 @@ const userSchema = new mongoose.Schema({
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: Date },
   points: { type: Number, default: 0 },
-  pointsHistory: [pointsHistorySchema],
+  pointsHistory: { type: [pointsHistorySchema], default: [] },
   role: { 
     type: String, 
     enum: ['user', 'driver', 'admin'], 
