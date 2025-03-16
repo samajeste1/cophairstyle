@@ -248,7 +248,7 @@ export default function HomeContent() {
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <Image
-            src="/images/cta-background.jpg"
+            src="/images/cta-background.webp"
             alt="Background"
             fill
             className="object-cover"
