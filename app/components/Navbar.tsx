@@ -41,19 +41,19 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="bg-white shadow-sm relative">
+    <nav className="bg-white shadow-luxury relative">
       <div className="max-w-8xl mx-auto px-5">
         <div className="flex justify-between h-16 items-center">
           {/* Menu Mobile et Navigation */}
           <div className="flex items-center pl-0">
             <button 
               ref={buttonRef}
-              className="md:hidden p-2 rounded-md hover:bg-gray-100"
+              className="md:hidden p-2 rounded-md hover:bg-background-light transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Menu"
             >
               <span className="sr-only">Menu</span>
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
@@ -64,8 +64,8 @@ export default function Navbar() {
                 <React.Fragment key={link.id}>
                   <Link
                     href={link.href}
-                    className={`text-gray-900 hover:text-red-600 px-4 py-3 text-base font-medium transition-colors rounded-lg ${
-                      pathname === link.href ? 'text-red-600 bg-red-50' : ''
+                    className={`text-gray-900 hover:text-primary px-4 py-3 text-base font-medium transition-colors rounded-lg ${
+                      pathname === link.href ? 'text-primary bg-primary/5' : ''
                     }`}
                   >
                     {link.label}
@@ -79,7 +79,7 @@ export default function Navbar() {
           </div>
 
           {/* Logo */}
-          <Link href="/" className="absolute left-1/2 transform -translate-x-1/2 text-3xl font-bold text-gray-900 hover:text-red-600 transition-colors">
+          <Link href="/" className="absolute left-1/2 transform -translate-x-1/2 text-3xl font-serif font-bold text-primary hover:text-primary-dark transition-colors">
             CopHairstyle
           </Link>
 
@@ -88,7 +88,7 @@ export default function Navbar() {
             {session ? (
               <button
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="bg-red-500 text-white p-3 rounded-full hover:bg-red-600 transition-colors flex items-center justify-center"
+                className="bg-primary text-white p-3 rounded-full hover:bg-primary-dark transition-colors flex items-center justify-center shadow-sm hover:shadow-md"
                 aria-label="Se déconnecter"
               >
                 <ArrowRightOnRectangleIcon className="h-6 w-6" />
@@ -96,7 +96,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/auth/signin"
-                className="bg-red-500 text-white p-3 rounded-full hover:bg-red-600 transition-colors flex items-center justify-center"
+                className="bg-secondary text-primary p-3 rounded-full hover:bg-secondary-light transition-colors flex items-center justify-center shadow-sm hover:shadow-md"
                 aria-label="Se connecter"
               >
                 <ArrowLeftOnRectangleIcon className="h-6 w-6" />
@@ -114,7 +114,7 @@ export default function Navbar() {
             className="fixed top-16 left-4 right-4 
                       rounded-2xl 
                       bg-black/25 backdrop-blur-sm md:hidden
-                      shadow-lg
+                      shadow-luxury
                       transition-all duration-1000 ease-in-out"
             style={{
               height: 'auto',
@@ -131,7 +131,7 @@ export default function Navbar() {
                       rounded-2xl
                       transform transition-all duration-1000 ease-in-out 
                       z-50 overflow-hidden
-                      shadow-xl"
+                      shadow-luxury"
             style={{
               height: 'auto',
               maxHeight: 'calc(100vh - 5rem)',
@@ -146,8 +146,8 @@ export default function Navbar() {
                   <Link
                     key={link.id}
                     href={link.href}
-                    className={`block py-2 text-gray-900 hover:text-red-600 transition-colors ${
-                      pathname === link.href ? 'font-semibold text-red-600' : ''
+                    className={`block py-2 text-gray-900 hover:text-primary transition-colors ${
+                      pathname === link.href ? 'font-semibold text-primary' : ''
                     }`}
                     onClick={() => setIsMenuOpen(false)}
                   >
@@ -169,7 +169,7 @@ export default function Navbar() {
                       setIsMenuOpen(false);
                       signOut({ callbackUrl: '/' });
                     }}
-                    className="w-full text-left flex items-center gap-2 py-2 text-gray-900 hover:text-red-600 transition-colors"
+                    className="w-full text-left flex items-center gap-2 py-2 text-gray-900 hover:text-primary transition-colors"
                   >
                     <ArrowRightOnRectangleIcon className="h-5 w-5" />
                     Se déconnecter
@@ -177,7 +177,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     href="/auth/signin"
-                    className="flex items-center gap-2 py-2 text-gray-900 hover:text-red-600 transition-colors"
+                    className="flex items-center gap-2 py-2 text-gray-900 hover:text-primary transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <ArrowLeftOnRectangleIcon className="h-5 w-5" />

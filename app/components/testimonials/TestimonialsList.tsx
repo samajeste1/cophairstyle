@@ -36,29 +36,33 @@ export default function TestimonialsList() {
     }
   };
 
-  if (loading) return <div className="text-center">Chargement...</div>;
-  if (error) return <div className="text-center text-red-600">{error}</div>;
+  if (loading) return <div className="text-center py-8">
+    <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent mb-4"></div>
+    <p className="text-gray-500">Chargement des avis...</p>
+  </div>;
+  
+  if (error) return <div className="text-center py-8 text-error">{error}</div>;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {reviews.map((review) => (
-        <div key={review._id} className="bg-white rounded-lg shadow-md p-6 flex flex-col min-h-[200px]">
+        <div key={review._id} className="bg-white rounded-xl shadow-luxury hover:shadow-luxury-hover p-6 flex flex-col min-h-[200px] border border-gray-100 hover:border-secondary/20 transition-all duration-300">
           <div className="flex items-center justify-between mb-4">
-            <div className="text-sm font-medium text-gray-900">
+            <div className="text-sm font-medium text-primary">
               {review.userEmail.split('@')[0]}
             </div>
-            <div className="flex text-yellow-400">
+            <div className="flex text-secondary">
               {[...Array(5)].map((_, i) => (
                 <StarIcon
                   key={i}
                   className={`h-5 w-5 ${
-                    i < review.rating ? 'text-yellow-400' : 'text-gray-300'
+                    i < review.rating ? 'text-secondary' : 'text-gray-200'
                   }`}
                 />
               ))}
             </div>
           </div>
-          <div className="bg-gray-50 rounded-lg p-4 flex-grow">
+          <div className="bg-background-light rounded-lg p-4 flex-grow">
             <p className="text-gray-700">{review.comment}</p>
           </div>
           <div className="text-sm text-gray-500 mt-4">

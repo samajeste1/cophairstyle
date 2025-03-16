@@ -125,16 +125,16 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'confirmed':
-        return "bg-blue-100 text-blue-800"; // Bleu pour confirmée
-      case 'pending':
-        return "bg-orange-100 text-orange-800"; // Orange pour en attente
-      case 'cancelled':
-        return "bg-red-100 text-red-800"; // Rouge pour annulée
       case 'completed':
-        return "bg-green-100 text-green-800"; // Vert pour terminée
+        return 'bg-success/10 text-success';
+      case 'confirmed':
+        return 'bg-primary/10 text-primary';
+      case 'pending':
+        return 'bg-secondary/10 text-secondary';
+      case 'cancelled':
+        return 'bg-error/10 text-error';
       default:
-        return "bg-yellow-100 text-yellow-800"; // Jaune par défaut
+        return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -154,7 +154,7 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
     return (
       <div className="py-4 text-center text-gray-500">
         <div className="flex justify-center items-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
         </div>
         <p>Chargement de vos réservations...</p>
       </div>
@@ -163,11 +163,11 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
 
   if (error) {
     return (
-      <div className="py-4 text-center text-red-500">
-        <p>{error}</p>
+      <div className="py-4 text-center">
+        <p className="text-error mb-4">{error}</p>
         <button 
           onClick={handleRefresh}
-          className="mt-2 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors"
         >
           Réessayer
         </button>
@@ -178,7 +178,13 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
   if (reservations.length === 0) {
     return (
       <div className="py-8 text-center">
-        <p className="text-gray-500">Vous n'avez pas encore de réservations.</p>
+        <p className="text-gray-500 mb-4">Vous n'avez pas encore de réservations.</p>
+        <a 
+          href="/booking" 
+          className="px-4 py-2 bg-secondary text-primary rounded-md hover:bg-secondary-light transition-colors"
+        >
+          Réserver maintenant
+        </a>
       </div>
     );
   }
@@ -186,10 +192,10 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold">Mes réservations</h2>
+        <h2 className="text-xl font-serif font-bold text-primary">Mes réservations</h2>
         <button
           onClick={() => router.push('/dashboard/testimonials')}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-primary bg-secondary hover:bg-secondary-light focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary transition-colors"
         >
           <ChatBubbleLeftRightIcon className="h-5 w-5 mr-2" />
           Voir tous les avis
@@ -200,18 +206,18 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
         {reservations.map((reservation) => (
           <div
             key={reservation._id}
-            className="p-4 bg-white rounded-lg shadow-sm border border-gray-100"
+            className="p-5 bg-white rounded-xl shadow-luxury border border-gray-100 hover:border-secondary/20 transition-all duration-300"
           >
             <div className="flex flex-col space-y-3">
               <div className="flex items-center space-x-2">
-                <CalendarIcon className="h-5 w-5 text-gray-500" />
-                <span className="font-medium">
+                <CalendarIcon className="h-5 w-5 text-primary" />
+                <span className="font-medium text-primary">
                   {formatDate(reservation.date)} à {reservation.time || reservation.startTime}
                 </span>
               </div>
               
               <div className="flex items-center space-x-2">
-                <ScissorsIcon className="h-5 w-5 text-red-500" />
+                <ScissorsIcon className="h-5 w-5 text-secondary" />
                 <span className="text-sm text-gray-700">
                   {reservation.serviceDetails?.name || "Service de coiffure"}
                 </span>
@@ -220,14 +226,14 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div className="flex items-center">
-                    <ClockIcon className="h-5 w-5 text-blue-500 mr-1" />
+                    <ClockIcon className="h-5 w-5 text-primary/70 mr-1" />
                     <span className="text-sm text-gray-700">
                       {reservation.serviceDetails?.duration || "30"} minutes
                     </span>
                   </div>
                   
                   <div className="flex items-center">
-                    <CurrencyEuroIcon className="h-5 w-5 text-green-500 mr-1" />
+                    <CurrencyEuroIcon className="h-5 w-5 text-secondary mr-1" />
                     <span className="text-sm font-medium">
                       {reservation.price || reservation.amount || reservation.serviceDetails?.price} €
                     </span>
@@ -236,7 +242,7 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
                 
                 <div className="flex items-center space-x-2">
                   {reservation.status === 'pending' && reservation.serviceDetails?.points && (
-                    <span className="text-sm font-medium text-purple-600">
+                    <span className="text-sm font-medium text-secondary gold-shine">
                       +{reservation.serviceDetails.points} points
                     </span>
                   )}
@@ -250,14 +256,14 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
                 {/* Bouton pour laisser un avis */}
                 {reservation.status === 'completed' && (
                   reservation.hasReview ? (
-                    <span className="inline-flex items-center px-3 py-1 border border-gray-300 text-xs leading-4 font-medium rounded-md text-gray-400 bg-gray-50 cursor-not-allowed">
+                    <span className="inline-flex items-center px-3 py-1 border border-gray-200 text-xs leading-4 font-medium rounded-md text-gray-400 bg-gray-50 cursor-not-allowed">
                       <StarIcon className="h-4 w-4 mr-1 text-gray-400" />
                       Avis déjà donné
                     </span>
                   ) : (
                     <button
                       onClick={() => handleReviewClick(reservation)}
-                      className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-yellow-500 hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-colors"
+                      className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-primary bg-secondary hover:bg-secondary-light focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary transition-colors"
                       title="Laisser un avis"
                     >
                       <StarIcon className="h-4 w-4 mr-1" />
@@ -270,7 +276,7 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
                 {reservation.invoice?.url ? (
                   <button
                     onClick={() => handleDownloadInvoice(reservation.invoice!.url)}
-                    className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                    className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
                     title="Télécharger la facture"
                   >
                     <DocumentArrowDownIcon className="h-4 w-4 mr-1" />
@@ -278,7 +284,7 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
                   </button>
                 ) : (
                   reservation.status === 'confirmed' || reservation.status === 'completed' ? (
-                    <span className="inline-flex items-center px-3 py-1 border border-gray-300 text-xs leading-4 font-medium rounded-md text-gray-400 bg-gray-50 cursor-not-allowed">
+                    <span className="inline-flex items-center px-3 py-1 border border-gray-200 text-xs leading-4 font-medium rounded-md text-gray-400 bg-gray-50 cursor-not-allowed">
                       <DocumentArrowDownIcon className="h-4 w-4 mr-1 text-gray-400" />
                       Facture non disponible
                     </span>
@@ -295,22 +301,22 @@ export default function ReservationList({ userEmail, userId }: ReservationListPr
         <button
           onClick={() => setPage(page - 1)}
           disabled={page === 1}
-          className="px-4 py-2 border rounded disabled:opacity-50"
+          className="px-4 py-2 border border-primary/20 rounded-md text-primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/5 transition-colors"
         >
           Précédent
         </button>
-        <span className="px-4 py-2">
+        <span className="px-4 py-2 bg-background-light rounded-md text-primary font-medium">
           Page {page} sur {pagination.pages || 1}
         </span>
         <button
           onClick={() => setPage(page + 1)}
           disabled={page >= pagination.pages}
-          className="px-4 py-2 border rounded disabled:opacity-50"
+          className="px-4 py-2 border border-primary/20 rounded-md text-primary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/5 transition-colors"
         >
           Suivant
         </button>
       </div>
-      
+
       {/* Modal d'avis */}
       <ReviewModal
         isOpen={isReviewModalOpen}

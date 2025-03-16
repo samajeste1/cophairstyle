@@ -14,11 +14,11 @@ export default function Button({
   className = '', 
   ...props 
 }: ButtonProps) {
-  const baseStyles = "relative px-4 py-2 rounded-lg transition-all";
+  const baseStyles = "relative px-4 py-2 rounded-md transition-all font-medium shadow-sm hover:shadow-md";
   const variantStyles = {
-    primary: 'bg-primary text-white hover:bg-primary/90',
-    secondary: 'bg-gray-200 text-gray-800 hover:bg-gray-300',
-    black: 'bg-black text-white hover:bg-gray-800'
+    primary: 'bg-primary text-white hover:bg-primary-dark',
+    secondary: 'bg-secondary text-primary hover:bg-secondary-light',
+    black: 'bg-primary-dark text-white hover:bg-primary/90'
   }[variant];
 
   return (

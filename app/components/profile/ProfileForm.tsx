@@ -46,25 +46,25 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-primary mb-1">
           Numéro de téléphone
         </label>
         <input
           type="tel"
           value={formData.phoneNumber}
           onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
+          className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-secondary focus:ring-secondary/20 p-2 transition-colors"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-primary mb-1">
           Langue préférée
         </label>
         <select
           value={formData.preferredLanguage}
           onChange={(e) => setFormData({...formData, preferredLanguage: e.target.value})}
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
+          className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-secondary focus:ring-secondary/20 p-2 transition-colors"
         >
           <option value="fr">Français</option>
           <option value="en">English</option>
@@ -72,10 +72,10 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-lg font-medium">Adresse</h3>
+        <h3 className="text-lg font-serif font-bold text-primary">Adresse</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Rue</label>
+            <label className="block text-sm font-medium text-primary mb-1">Rue</label>
             <input
               type="text"
               value={formData.address.street}
@@ -83,11 +83,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 ...formData,
                 address: {...formData.address, street: e.target.value}
               })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
+              className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-secondary focus:ring-secondary/20 p-2 transition-colors"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Ville</label>
+            <label className="block text-sm font-medium text-primary mb-1">Ville</label>
             <input
               type="text"
               value={formData.address.city}
@@ -95,11 +95,11 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 ...formData,
                 address: {...formData.address, city: e.target.value}
               })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
+              className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-secondary focus:ring-secondary/20 p-2 transition-colors"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Code postal</label>
+            <label className="block text-sm font-medium text-primary mb-1">Code postal</label>
             <input
               type="text"
               value={formData.address.postalCode}
@@ -107,14 +107,14 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 ...formData,
                 address: {...formData.address, postalCode: e.target.value}
               })}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"
+              className="mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-secondary focus:ring-secondary/20 p-2 transition-colors"
             />
           </div>
         </div>
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-lg font-medium">Préférences</h3>
+        <h3 className="text-lg font-medium text-primary">Préférences</h3>
         <div className="space-y-2">
           <label className="flex items-center">
             <input
@@ -124,9 +124,9 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 ...formData,
                 preferences: {...formData.preferences, notifications: e.target.checked}
               })}
-              className="rounded border-gray-300 text-red-500 focus:ring-red-500"
+              className="rounded border-gray-300 text-secondary focus:ring-secondary/20"
             />
-            <span className="ml-2">Recevoir des notifications</span>
+            <span className="ml-2 text-gray-700">Recevoir des notifications</span>
           </label>
           <label className="flex items-center">
             <input
@@ -136,9 +136,9 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
                 ...formData,
                 preferences: {...formData.preferences, newsletter: e.target.checked}
               })}
-              className="rounded border-gray-300 text-red-500 focus:ring-red-500"
+              className="rounded border-gray-300 text-secondary focus:ring-secondary/20"
             />
-            <span className="ml-2">S'abonner à la newsletter</span>
+            <span className="ml-2 text-gray-700">S'abonner à la newsletter</span>
           </label>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function ProfileForm({ initialData }: ProfileFormProps) {
       <div className="pt-5">
         <button
           type="submit"
-          className="w-full bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition-colors"
+          className="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary-dark transition-colors shadow-sm hover:shadow-md"
         >
           Sauvegarder les modifications
         </button>

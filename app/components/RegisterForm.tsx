@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import Button from '@/app/components/ui/Button';
 import Link from 'next/link';
 import { registerSchema } from '@/app/lib/validation/auth';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import AuthFormContainer from './ui/AuthFormContainer';
+import FormField from './ui/FormField';
 
 export const RegisterForm = () => {
   const router = useRouter();
@@ -101,132 +102,83 @@ export const RegisterForm = () => {
     }
   };
 
+  const footerContent = (
+    <>
+      <span className="text-sm text-gray-600">Vous avez déjà un compte ?</span>
+      <Link href="/auth/signin" className="ml-1 text-sm text-secondary hover:text-secondary-dark transition-colors">
+        Connectez-vous
+      </Link>
+    </>
+  );
+
   return (
-    <div className="min-h-screen flex items-center justify-center relative bg-gray-50">
-      <div className="max-w-md w-full relative z-10 mx-4">
-        <div className="relative shadow-2xl rounded-2xl border-2 border-black-500">
-          {/* Fond avec effet de blur */}
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg"></div>
-          
-          {/* Contenu */}
-          <div className="relative p-8 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center"
-            >
-              <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-                Créer un compte
-              </h2>
-              <p className="mt-2 text-gray-600">
-                Rejoignez-nous pour profiter de nos services VTC
-              </p>
-              
-              {successMessage && (
-                <div className="mt-4 p-3 bg-green-100 text-green-700 rounded-md">
-                  {successMessage}
-                </div>
-              )}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}
-            >
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                    Nom complet
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                    placeholder="Votre nom"
-                  />
-                  {formErrors.name && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.name}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                    placeholder="votre@email.com"
-                  />
-                  {formErrors.email && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                    Mot de passe
-                  </label>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                  />
-                  {formErrors.password && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                    Confirmer le mot de passe
-                  </label>
-                  <input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                  />
-                  {formErrors.confirmPassword && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.confirmPassword}</p>
-                  )}
-                </div>
-                
-                <div className="mt-6">
-                  <Button
-                    type="submit"
-                    isLoading={isLoading}
-                    className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700"
-                  >
-                    S'inscrire
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
-
-            <div className="mt-4 text-center">
-              <span className="text-sm text-gray-600">Vous avez déjà un compte ?</span>
-              <Link href="/auth/signin" className="ml-1 text-sm text-red-500 hover:text-red-700">
-                Connectez-vous
-              </Link>
-            </div>
-          </div>
+    <AuthFormContainer
+      title="Créer un compte"
+      subtitle="Rejoignez-nous pour profiter de nos services VTC"
+      successMessage={successMessage}
+      footerContent={footerContent}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormField
+          id="name"
+          name="name"
+          type="text"
+          value={formData.name}
+          onChange={handleInputChange}
+          label="Nom complet"
+          placeholder="Votre nom"
+          error={formErrors.name}
+          autoComplete="name"
+          required
+        />
+        
+        <FormField
+          id="email"
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          label="Email"
+          placeholder="votre@email.com"
+          error={formErrors.email}
+          autoComplete="email"
+          required
+        />
+        
+        <FormField
+          id="password"
+          name="password"
+          type="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          label="Mot de passe"
+          error={formErrors.password}
+          autoComplete="new-password"
+          required
+        />
+        
+        <FormField
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          value={formData.confirmPassword}
+          onChange={handleInputChange}
+          label="Confirmer le mot de passe"
+          error={formErrors.confirmPassword}
+          autoComplete="new-password"
+          required
+        />
+        
+        <div className="mt-6">
+          <Button
+            type="submit"
+            isLoading={isLoading}
+            className="w-full flex items-center justify-center"
+          >
+            S'inscrire
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </AuthFormContainer>
   );
 }; 

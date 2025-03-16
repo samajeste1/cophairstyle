@@ -10,8 +10,8 @@ export default function AboutPage() {
       <section className="relative h-[35vh]">
         <div className="absolute inset-0">
           <Image
-            src="/service-vip.jpg"
-            alt="Chauffeur VTC"
+            src="/images/barber.jpg"  // image de la page about en entete
+            alt="Coiffeur"
             fill
             className="object-cover"
             priority
@@ -27,7 +27,7 @@ export default function AboutPage() {
               className="max-w-3xl"
             >
               <h1 className="text-5xl font-bold text-white mb-6">
-                Votre Chauffeur VTC de <span className="text-red-500">Confiance</span>
+                Votre Coiffeur de <span className="text-red-500">Confiance</span>
               </h1>
               <div className="w-20 h-1 bg-red-500 mb-6"></div>
             </motion.div>
@@ -48,8 +48,8 @@ export default function AboutPage() {
               L'Excellence à Votre Service
             </h2>
             <p className="text-gray-700 leading-relaxed text-lg">
-              Fort d'une expérience de plus de 10 ans dans le transport de personnes,
-              je m'engage à vous offrir un service haut de gamme et personnalisé.
+              Avec l'expérience d'un coiffeur chevronné ayant fait plusieurs instituts et gravi les échelons,
+              je suis ambitieux et déterminé à vous offrir un service de coiffure haut de gamme et personnalisé.
               Ponctualité, discrétion et professionnalisme sont les maîtres mots
               de mon engagement envers vous.
             </p>
@@ -87,7 +87,7 @@ export default function AboutPage() {
                 Besoin d'informations supplémentaires ?
               </p>
               <a 
-                href="https://wa.me/33600000000?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20services%20VTC."
+                href={`https://wa.me/${process.env.NEXT_PUBLIC_PHONE_NUMBER.replace(/\D/g, '')}?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20services%20de%20coiffure.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center px-6 py-3 rounded-full text-white bg-green-500 hover:bg-green-600 transition-colors duration-200 text-lg font-medium"
@@ -112,8 +112,8 @@ export default function AboutPage() {
             className="relative h-[700px] rounded-2xl overflow-hidden"
           >
             <Image
-              src="/images/driver.jpg"
-              alt="Chauffeur VTC"
+              src="/images/barber.jpg"  // image de la page about du coiffeur
+              alt="Coiffeur"
               fill
               className="object-cover object-top rounded-lg shadow-lg"
               priority
@@ -126,7 +126,7 @@ export default function AboutPage() {
 }
 
 const services = [
-  "Véhicule haut de gamme",
   "Service 24/7",
+  "Expérimenté",
   "Réservation flexible"
 ]; 

@@ -26,23 +26,23 @@ export default function Notification({
   }, [duration, onClose]);
 
   const bgColor = {
-    success: 'bg-green-100 text-green-800',
-    error: 'bg-red-100 text-red-800',
-    info: 'bg-blue-100 text-blue-800'
+    success: 'bg-success/10 text-success',
+    error: 'bg-error/10 text-error',
+    info: 'bg-primary/10 text-primary'
   }[type];
 
   if (!isVisible) return null;
 
   return (
-    <div className={`fixed bottom-4 right-4 p-4 rounded-lg shadow-lg ${bgColor} transition-all duration-300`}>
+    <div className={`fixed bottom-4 right-4 p-4 rounded-xl shadow-luxury ${bgColor} transition-all duration-300 border border-current/20`}>
       <div className="flex items-center">
-        <p>{message}</p>
+        <p className="font-medium">{message}</p>
         <button 
           onClick={() => {
             setIsVisible(false);
             onClose?.();
           }}
-          className="ml-4"
+          className="ml-4 hover:opacity-70 transition-opacity"
         >
           <XMarkIcon className="h-5 w-5" />
         </button>

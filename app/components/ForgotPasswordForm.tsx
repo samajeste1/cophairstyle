@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import Button from '@/app/components/ui/Button';
 import Link from 'next/link';
 import { forgotPasswordSchema } from '@/app/lib/validation/auth';
 import { toast } from 'sonner';
+import AuthFormContainer from './ui/AuthFormContainer';
+import FormField from './ui/FormField';
 
 export const ForgotPasswordForm = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -64,79 +65,43 @@ export const ForgotPasswordForm = () => {
     }
   };
 
+  const footerContent = (
+    <Link href="/auth/signin" className="text-sm text-secondary hover:text-secondary-dark transition-colors">
+      Retour à la connexion
+    </Link>
+  );
+
   return (
-    <div className="min-h-screen flex items-center justify-center relative bg-gray-50">
-      <div className="max-w-md w-full relative z-10 mx-4">
-        <div className="relative shadow-2xl rounded-2xl border-2 border-black-500">
-          {/* Fond avec effet de blur */}
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg"></div>
-          
-          {/* Contenu */}
-          <div className="relative p-8 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center"
-            >
-              <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-                Réinitialisation du mot de passe
-              </h2>
-              <p className="mt-2 text-gray-600">
-                Saisissez votre adresse email pour recevoir un lien de réinitialisation
-              </p>
-              
-              {successMessage && (
-                <div className="mt-4 p-3 bg-green-100 text-green-700 rounded-md">
-                  {successMessage}
-                </div>
-              )}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}
-            >
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={email}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                    placeholder="votre@email.com"
-                  />
-                  {emailError && (
-                    <p className="mt-1 text-sm text-red-600">{emailError}</p>
-                  )}
-                </div>
-                
-                <div className="mt-6">
-                  <Button
-                    type="submit"
-                    isLoading={isLoading}
-                    className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700"
-                  >
-                    Envoyer le lien de réinitialisation
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
-
-            <div className="mt-4 text-center">
-              <Link href="/auth/signin" className="text-sm text-red-500 hover:text-red-700">
-                Retour à la connexion
-              </Link>
-            </div>
-          </div>
+    <AuthFormContainer
+      title="Réinitialisation du mot de passe"
+      subtitle="Saisissez votre adresse email pour recevoir un lien de réinitialisation"
+      successMessage={successMessage}
+      footerContent={footerContent}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormField
+          id="email"
+          name="email"
+          type="email"
+          value={email}
+          onChange={handleInputChange}
+          label="Email"
+          placeholder="votre@email.com"
+          error={emailError}
+          autoComplete="email"
+          required
+        />
+        
+        <div className="mt-6">
+          <Button
+            type="submit"
+            isLoading={isLoading}
+            className="w-full flex items-center justify-center"
+          >
+            Envoyer le lien de réinitialisation
+          </Button>
         </div>
-      </div>
-    </div>
+      </form>
+    </AuthFormContainer>
   );
 }; 

@@ -58,21 +58,21 @@ export default function ReviewModal({ isOpen, onClose, onReviewSubmitted, reserv
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full">
-        <h2 className="text-2xl font-semibold mb-4">
+      <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-luxury">
+        <h2 className="text-2xl font-serif font-bold text-primary mb-6">
           {hasReview ? 'Avis déjà donné' : 'Laisser un avis'}
         </h2>
         
         <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Note</label>
+          <div className="mb-6">
+            <label className="block text-primary font-medium mb-2">Note</label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
                   type="button"
                   onClick={() => setRating(star)}
-                  className="text-yellow-400 hover:scale-110 transition-transform"
+                  className="text-secondary hover:scale-110 transition-transform"
                   disabled={hasReview}
                 >
                   {star <= rating ? (
@@ -85,12 +85,12 @@ export default function ReviewModal({ isOpen, onClose, onReviewSubmitted, reserv
             </div>
           </div>
 
-          <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Commentaire</label>
+          <div className="mb-6">
+            <label className="block text-primary font-medium mb-2">Commentaire</label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="w-full border rounded-md p-2 h-32"
+              className="w-full border border-gray-300 rounded-md p-3 h-32 focus:border-secondary focus:ring-secondary/20 transition-colors"
               placeholder="Partagez votre expérience..."
               required
               disabled={hasReview}
@@ -101,14 +101,14 @@ export default function ReviewModal({ isOpen, onClose, onReviewSubmitted, reserv
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-600 hover:text-gray-800"
+              className="px-4 py-2 text-primary hover:text-primary-dark transition-colors"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={isSubmitting || rating === 0 || hasReview}
-              className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-secondary text-primary rounded-md hover:bg-secondary-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {hasReview ? 'Avis déjà donné' : (isSubmitting ? 'Envoi...' : 'Envoyer')}
             </button>

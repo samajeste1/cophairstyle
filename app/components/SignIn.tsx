@@ -9,6 +9,18 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { loginSchema } from '@/app/lib/validation/auth';
 import { toast } from 'sonner';
+import AuthFormContainer from './ui/AuthFormContainer';
+import FormField from './ui/FormField';
+import { 
+  AUTH_ERRORS, 
+  AUTH_ROUTES, 
+  AUTH_BUTTON_TEXT, 
+  AUTH_TITLES, 
+  AUTH_LINKS,
+  AUTH_PLACEHOLDERS,
+  AUTH_LABELS
+} from '@/app/lib/constants/auth';
+import { AUTH_STYLES } from '@/app/lib/styles/auth';
 
 export const SignIn = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -83,171 +95,142 @@ export const SignIn = () => {
       });
 
       if (result?.error) {
-        if (result.error === "Veuillez vérifier votre email avant de vous connecter") {
-          toast.error('Veuillez vérifier votre email avant de vous connecter');
-          router.push('/auth/verify-request');
+        if (result.error === AUTH_ERRORS.EMAIL_NOT_VERIFIED) {
+          toast.error(AUTH_ERRORS.EMAIL_NOT_VERIFIED);
+          router.push(AUTH_ROUTES.VERIFY_REQUEST);
         } else {
-          toast.error('Email ou mot de passe incorrect');
+          toast.error(AUTH_ERRORS.INVALID_CREDENTIALS);
         }
       } else {
         router.push(callbackUrl);
       }
     } catch (err) {
       console.error('Erreur lors de la connexion:', err);
-      toast.error('Une erreur est survenue. Veuillez réessayer.');
+      toast.error(AUTH_ERRORS.GENERAL_ERROR);
     } finally {
       setFormLoading(false);
     }
   };
 
+  const errorMessage = error && error !== 'email_not_verified' 
+    ? AUTH_ERRORS.GENERAL_ERROR
+    : error === 'email_not_verified'
+    ? AUTH_ERRORS.EMAIL_NOT_VERIFIED
+    : '';
+
+  const footerContent = (
+    <>
+      <span className="text-sm text-gray-600">{AUTH_LINKS.DONT_HAVE_ACCOUNT}</span>
+      <Link href={AUTH_ROUTES.REGISTER} className={AUTH_STYLES.LINK_TEXT}>
+        {AUTH_LINKS.REGISTER}
+      </Link>
+    </>
+  );
+
   return (
-    <div className="min-h-screen flex items-center justify-center relative bg-gray-50">
-      <div className="max-w-md w-full relative z-10 mx-4">
-        <div className="relative shadow-2xl rounded-2xl border-2 border-black-500">
-          {/* Fond avec effet de blur */}
-          <div className="absolute inset-0 bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg"></div>
-          
-          {/* Contenu */}
-          <div className="relative p-8 space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="text-center"
-            >
-              <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-                Connectez-vous à votre compte
-              </h2>
-              {error && error !== 'email_not_verified' && (
-                <div className="mt-2 text-red-600">
-                  Une erreur s'est produite. Veuillez réessayer.
-                </div>
-              )}
-              {error === 'email_not_verified' && (
-                <div className="mt-2 text-red-600">
-                  Veuillez vérifier votre email avant de vous connecter.
-                </div>
-              )}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="mt-8"
-            >
-              <form onSubmit={handleEmailSignIn} className="space-y-4">
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                    Email
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                    placeholder="votre@email.com"
-                  />
-                  {formErrors.email && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>
-                  )}
-                </div>
-                
-                <div>
-                  <div className="flex justify-between">
-                    <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                      Mot de passe
-                    </label>
-                    <Link href="/auth/forgot-password" className="text-sm text-red-500 hover:text-red-700">
-                      Mot de passe oublié ?
-                    </Link>
-                  </div>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"
-                  />
-                  {formErrors.password && (
-                    <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>
-                  )}
-                </div>
-                
-                <Button
-                  type="submit"
-                  isLoading={formLoading}
-                  className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700"
-                >
-                  Se connecter
-                </Button>
-              </form>
-            </motion.div>
-
-            <div className="mt-4 text-center">
-              <span className="text-sm text-gray-600">Vous n'avez pas de compte ?</span>
-              <Link href="/auth/register" className="ml-1 text-sm text-red-500 hover:text-red-700">
-                Inscrivez-vous
-              </Link>
-            </div>
-
-            <div className="mt-6 relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Ou continuer avec</span>
-              </div>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="mt-6 space-y-4"
-            >
-              <Button
-                onClick={() => handleSignIn('google')}
-                isLoading={isLoading}
-                className="w-full flex items-center justify-center bg-black hover:bg-grey-500 text-white border border-gray-300"
-              >
-                {!isLoading && (
-                  <Image
-                    src="/logo/google.webp"
-                    alt="Google"
-                    width={20}
-                    height={20}
-                    className="mr-2"
-                  />
-                )}
-                Continuer avec Google
-              </Button>
-
-              <div className="relative">
-                <Button
-                  disabled
-                  className="w-full flex items-center justify-center bg-gray-400 cursor-not-allowed opacity-50"
-                >
-                  <Image
-                    src="/logo/apple.svg"
-                    alt="Apple"
-                    width={20}
-                    height={20}
-                    className="mr-2"
-                  />
-                  Continuer avec Apple
-                </Button>
-                <span className="absolute inset-0 flex items-center justify-center text-sm text-white font-medium bg-black/60 rounded">
-                  Bientôt disponible
-                </span>
-              </div>
-            </motion.div>
+    <AuthFormContainer 
+      title={AUTH_TITLES.SIGN_IN}
+      errorMessage={errorMessage}
+      footerContent={footerContent}
+    >
+      <form onSubmit={handleEmailSignIn} className="space-y-4">
+        <FormField
+          id="email"
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          label={AUTH_LABELS.EMAIL}
+          placeholder={AUTH_PLACEHOLDERS.EMAIL}
+          error={formErrors.email}
+          autoComplete="email"
+        />
+        
+        <div>
+          <div className="flex justify-between">
+            <label htmlFor="password" className={AUTH_STYLES.LABEL}>
+              {AUTH_LABELS.PASSWORD}
+            </label>
+            <Link href={AUTH_ROUTES.FORGOT_PASSWORD} className={AUTH_STYLES.LINK_TEXT}>
+              {AUTH_LINKS.FORGOT_PASSWORD}
+            </Link>
           </div>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            value={formData.password}
+            onChange={handleInputChange}
+            className={formErrors.password ? AUTH_STYLES.INPUT_ERROR : AUTH_STYLES.INPUT}
+            autoComplete="current-password"
+          />
+          {formErrors.password && (
+            <p className={AUTH_STYLES.ERROR_TEXT}>{formErrors.password}</p>
+          )}
+        </div>
+        
+        <Button
+          type="submit"
+          isLoading={formLoading}
+          className={AUTH_STYLES.BUTTON}
+        >
+          {AUTH_BUTTON_TEXT.SIGN_IN}
+        </Button>
+      </form>
+
+      <div className={AUTH_STYLES.DIVIDER_CONTAINER}>
+        <div className={AUTH_STYLES.DIVIDER_LINE}>
+          <div className="w-full border-t border-gray-300"></div>
+        </div>
+        <div className={AUTH_STYLES.DIVIDER_TEXT}>
+          <span className={AUTH_STYLES.DIVIDER_TEXT_CONTENT}>Ou continuer avec</span>
         </div>
       </div>
-    </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.2 }}
+        className={AUTH_STYLES.SOCIAL_BUTTONS_CONTAINER}
+      >
+        <Button
+          onClick={() => handleSignIn('google')}
+          isLoading={isLoading}
+          variant="black"
+          className={AUTH_STYLES.BUTTON}
+        >
+          {!isLoading && (
+            <Image
+              src="/logo/google.webp"
+              alt="Google"
+              width={20}
+              height={20}
+              className="mr-2"
+            />
+          )}
+          {AUTH_BUTTON_TEXT.CONTINUE_WITH_GOOGLE}
+        </Button>
+
+        <div className="relative">
+          <Button
+            disabled
+            variant="secondary"
+            className={`${AUTH_STYLES.BUTTON} opacity-50`}
+          >
+            <Image
+              src="/logo/apple.svg"
+              alt="Apple"
+              width={20}
+              height={20}
+              className="mr-2"
+            />
+            {AUTH_BUTTON_TEXT.CONTINUE_WITH_APPLE}
+          </Button>
+          <span className="absolute inset-0 flex items-center justify-center text-sm text-white font-medium bg-black/60 rounded-md">
+            Bientôt disponible
+          </span>
+        </div>
+      </motion.div>
+    </AuthFormContainer>
   );
 }

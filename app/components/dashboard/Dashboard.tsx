@@ -14,7 +14,8 @@ import {
   ChartBarIcon,
   BellIcon,
   DocumentTextIcon,
-  HomeIcon
+  HomeIcon,
+  SparklesIcon
 } from '@heroicons/react/24/outline';
 import RecentBookings from './RecentBookings';
 import DashboardStats from './DashboardStats';
@@ -98,11 +99,11 @@ function InvoicesTab() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-semibold mb-6">Vos factures</h2>
+      <h2 className="text-xl font-serif font-bold text-primary mb-6">Vos factures</h2>
       
       {loading ? (
         <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
         </div>
       ) : invoices.length === 0 ? (
         <div className="text-center py-8">
@@ -114,26 +115,26 @@ function InvoicesTab() {
           {invoices.map((invoice) => (
             <div
               key={invoice._id}
-              className="border border-gray-200 rounded-lg p-5 hover:shadow-md transition-shadow"
+              className="border border-gray-200 rounded-xl shadow-luxury hover:shadow-luxury-hover p-5 transition-all duration-300 hover:border-secondary/20"
             >
               <div className="flex flex-col md:flex-row justify-between">
                 <div className="space-y-2">
                   <div className="flex items-center space-x-2">
-                    <CalendarIcon className="h-5 w-5 text-gray-500" />
-                    <span className="font-medium">
+                    <CalendarIcon className="h-5 w-5 text-primary" />
+                    <span className="font-medium text-primary">
                       {formatDate(invoice.date)}
                     </span>
                   </div>
                   
                   <div className="space-y-1">
                     <div className="flex items-start">
-                      <MapPinIcon className="h-5 w-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
+                      <MapPinIcon className="h-5 w-5 text-secondary mr-2 flex-shrink-0 mt-0.5" />
                       <div className="text-sm text-gray-700">
                         {invoice.pickupAddress}
                       </div>
                     </div>
                     <div className="flex items-start">
-                      <MapPinIcon className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
+                      <MapPinIcon className="h-5 w-5 text-primary mr-2 flex-shrink-0 mt-0.5" />
                       <div className="text-sm text-gray-700">
                         {invoice.dropoffAddress}
                       </div>
@@ -142,11 +143,11 @@ function InvoicesTab() {
                 </div>
                 
                 <div className="mt-4 md:mt-0 md:text-right">
-                  <div className="font-medium">Facture #{invoice.invoiceNumber}</div>
-                  <div className="text-xl font-bold text-gray-900 mt-1">{invoice.price} €</div>
+                  <div className="font-medium text-primary">Facture #{invoice.invoiceNumber}</div>
+                  <div className="text-xl font-bold text-secondary mt-1">{invoice.price} €</div>
                   <button
                     onClick={() => handleDownloadInvoice(invoice.invoiceUrl)}
-                    className="mt-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    className="mt-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors"
                   >
                     <DocumentArrowDownIcon className="h-5 w-5 mr-2" />
                     Télécharger
@@ -185,7 +186,7 @@ function ProfileTab({ user }: { user: User }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
       </div>
     );
   }
@@ -196,10 +197,10 @@ function ProfileTab({ user }: { user: User }) {
         <img 
           src={user.image || '/default-avatar.png'} 
           alt="Photo de profil" 
-          className="w-20 h-20 rounded-full mr-4"
+          className="w-20 h-20 rounded-full mr-4 border-2 border-secondary/20"
         />
         <div>
-          <h3 className="text-lg font-medium">{user.name}</h3>
+          <h3 className="text-lg font-medium text-primary">{user.name}</h3>
           <p className="text-sm text-gray-500">{user.email}</p>
         </div>
       </div>
@@ -215,8 +216,69 @@ interface DashboardProps {
 
 type Tab = 'home' | 'reservations' | 'invoices' | 'profile';
 
+function calculateLoyaltyLevel(points: number): number {
+  if (points >= 1000) return 3;
+  if (points >= 500) return 2;
+  if (points >= 100) return 1;
+  return 0;
+}
+
+function calculateLoyaltyProgress(points: number): number {
+  if (points >= 1000) return 100;
+  if (points >= 500) return 50 + (points - 500) / 10;
+  if (points >= 100) return (points - 100) / 8;
+  return points;
+}
+
+function getNextLevelMessage(points: number): string {
+  if (points >= 1000) {
+    return "Félicitations ! Vous avez atteint le niveau maximum.";
+  }
+  if (points >= 500) {
+    return `Plus que ${1000 - points} points pour atteindre le niveau 3.`;
+  }
+  if (points >= 100) {
+    return `Plus que ${500 - points} points pour atteindre le niveau 2.`;
+  }
+  return `Plus que ${100 - points} points pour atteindre le niveau 1.`;
+}
+
 export default function Dashboard({ user }: DashboardProps) {
   const [activeTab, setActiveTab] = useState<Tab>('home');
+  const [stats, setStats] = useState<{
+    totalBookings: number;
+    completedBookings: number;
+    pendingBookings: number;
+    confirmedBookings: number;
+    totalSpent: number;
+    totalDistance: number;
+    loyaltyPoints: number;
+  }>({
+    totalBookings: 0,
+    completedBookings: 0,
+    pendingBookings: 0,
+    confirmedBookings: 0,
+    totalSpent: 0,
+    totalDistance: 0,
+    loyaltyPoints: 0
+  });
+  
+  // Fetch stats when component mounts
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch('/api/bookings/stats');
+        if (response.ok) {
+          const data = await response.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      }
+    };
+    
+    fetchStats();
+  }, []);
   
   // Détecter le paramètre tab dans l'URL et définir l'onglet actif
   useEffect(() => {
@@ -238,69 +300,141 @@ export default function Dashboard({ user }: DashboardProps) {
     switch (activeTab) {
       case 'home':
         return (
-          <div className="space-y-8">
-            {/* Quick Actions */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Stats Cards - Maintenant au milieu en mode desktop */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-12 mb-6"
+            >
+              <DashboardStats />
+            </motion.div>
+
+            {/* Actions rapides - Colonne de gauche en desktop */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="bg-white rounded-xl shadow-sm overflow-hidden"
+              className="lg:col-span-8 bg-white rounded-xl shadow-luxury overflow-hidden"
             >
               <div className="p-6">
-                <h2 className="text-lg font-medium text-gray-900 mb-4">Actions rapides</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                  <Link href="/booking" className="flex flex-col items-center p-4 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
-                    <CalendarIcon className="h-8 w-8 text-red-500 mb-2" />
-                    <span className="text-sm font-medium text-gray-900">Nouvelle réservation</span>
-                  </Link>
-                  <button 
+                <h2 className="text-xl font-serif font-bold text-primary mb-6">Actions rapides</h2>
+                <div className="space-y-4">
+                  <button
                     onClick={() => setActiveTab('reservations')}
-                    className="flex flex-col items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors w-full"
+                    className="w-full flex items-center p-4 rounded-lg bg-background-light hover:bg-secondary/10 transition-colors group"
                   >
-                    <ClockIcon className="h-8 w-8 text-blue-500 mb-2" />
-                    <span className="text-sm font-medium text-gray-900">Historique</span>
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-4 group-hover:bg-secondary/20">
+                      <CalendarIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-medium">Mes réservations</h3>
+                      <p className="text-sm text-gray-500">Voir l'historique complet</p>
+                    </div>
+                    <ArrowRightIcon className="h-5 w-5 text-gray-400 group-hover:text-secondary" />
                   </button>
-                  <button 
+
+                  <button
                     onClick={() => setActiveTab('profile')}
-                    className="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors w-full"
+                    className="w-full flex items-center p-4 rounded-lg bg-background-light hover:bg-secondary/10 transition-colors group"
                   >
-                    <UserIcon className="h-8 w-8 text-green-500 mb-2" />
-                    <span className="text-sm font-medium text-gray-900">Mon profil</span>
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-4 group-hover:bg-secondary/20">
+                      <UserIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-medium">Mon profil</h3>
+                      <p className="text-sm text-gray-500">Gérer mes informations</p>
+                    </div>
+                    <ArrowRightIcon className="h-5 w-5 text-gray-400 group-hover:text-secondary" />
                   </button>
-                  <Link href="/dashboard/testimonials" className="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
-                    <ChartBarIcon className="h-8 w-8 text-purple-500 mb-2" />
-                    <span className="text-sm font-medium text-gray-900">Avis clients</span>
+
+                  <button
+                    onClick={() => setActiveTab('invoices')}
+                    className="w-full flex items-center p-4 rounded-lg bg-background-light hover:bg-secondary/10 transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-4 group-hover:bg-secondary/20">
+                      <DocumentTextIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-medium">Mes factures</h3>
+                      <p className="text-sm text-gray-500">Consulter et télécharger</p>
+                    </div>
+                    <ArrowRightIcon className="h-5 w-5 text-gray-400 group-hover:text-secondary" />
+                  </button>
+
+                  <Link
+                    href="/booking"
+                    className="w-full flex items-center p-4 rounded-lg bg-secondary text-primary hover:bg-secondary-light transition-colors group"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-white/30 flex items-center justify-center mr-4">
+                      <ClockIcon className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-medium">Nouvelle réservation</h3>
+                      <p className="text-sm text-primary/80">Prendre rendez-vous</p>
+                    </div>
+                    <ArrowRightIcon className="h-5 w-5 text-primary" />
                   </Link>
                 </div>
               </div>
             </motion.div>
 
-            {/* Stats */}
+            {/* Loyalty Points - À droite des actions rapides */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-white rounded-xl shadow-sm overflow-hidden"
+              className="lg:col-span-4 bg-primary text-white rounded-xl shadow-luxury overflow-hidden h-fit"
             >
-              <div className="p-6">
-                <h2 className="text-lg font-medium text-gray-900 mb-4">Statistiques</h2>
-                <DashboardStats />
+              <div className="p-20">
+                <h2 className="text-xl font-serif font-bold mb-6">Programme fidélité</h2>
+                <div className="flex items-center mb-6">
+                  <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mr-4">
+                    <SparklesIcon className="h-8 w-8 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-3xl font-bold">{stats?.loyaltyPoints || 0}</div>
+                    <div className="text-gray-300">Points fidélité</div>
+                  </div>
+                </div>
+                
+                <div className="mb-6">
+                  <div className="flex justify-between text-sm mb-2">
+                    <span>Progression</span>
+                    <span>Niveau {calculateLoyaltyLevel(stats?.loyaltyPoints || 0)}</span>
+                  </div>
+                  <div className="w-full bg-white/20 rounded-full h-2">
+                    <div 
+                      className="bg-secondary h-2 rounded-full gold-shine" 
+                      style={{ width: `${calculateLoyaltyProgress(stats?.loyaltyPoints || 0)}%` }}
+                    ></div>
+                  </div>
+                </div>
+                
+                <div className="text-sm text-gray-300 mb-4">
+                  {getNextLevelMessage(stats?.loyaltyPoints || 0)}
+                </div>
+                
+                <button className="w-full py-2 px-4 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors text-sm">
+                  En savoir plus
+                </button>
               </div>
             </motion.div>
 
-            {/* Recent Bookings */}
+            {/* Recent Bookings - Occupe toute la largeur en dessous */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="bg-white rounded-xl shadow-sm overflow-hidden"
+              className="lg:col-span-12 bg-white rounded-xl shadow-luxury overflow-hidden"
             >
               <div className="p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-medium text-gray-900">Réservations récentes</h2>
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-xl font-serif font-bold text-primary">Réservations récentes</h2>
                   <button
                     onClick={() => setActiveTab('reservations')}
-                    className="text-sm font-medium text-red-600 hover:text-red-500 flex items-center"
+                    className="text-sm font-medium text-secondary hover:text-secondary-dark flex items-center"
                   >
                     Voir tout
                     <ArrowRightIcon className="ml-1 h-4 w-4" />
@@ -313,47 +447,48 @@ export default function Dashboard({ user }: DashboardProps) {
         );
       case 'reservations':
         return (
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden p-6">
-            <div className="flex items-center mb-4 space-x-4">
+          <div className="bg-white rounded-xl shadow-luxury overflow-hidden p-6">
+            <div className="flex items-center mb-6 space-x-4">
               <button 
                 onClick={() => setActiveTab('home')}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="inline-flex items-center px-4 py-2 border border-primary/20 text-sm font-medium rounded-md text-primary bg-white hover:bg-primary/5 transition-colors"
               >
-                <HomeIcon className="h-4 w-4 mr-1" />
+                <HomeIcon className="h-4 w-4 mr-2" />
                 Retour
               </button>
-              <h2 className="text-xl font-semibold">Historique des réservations</h2>
+              <h2 className="text-xl font-serif font-bold text-primary">Historique des réservations</h2>
             </div>
             <ReservationList userEmail={user.email} />
           </div>
         );
       case 'invoices':
         return (
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden p-6">
-            <div className="flex items-center mb-4 space-x-4">
+          <div className="bg-white rounded-xl shadow-luxury overflow-hidden p-6">
+            <div className="flex items-center mb-6 space-x-4">
               <button 
                 onClick={() => setActiveTab('home')}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="inline-flex items-center px-4 py-2 border border-primary/20 text-sm font-medium rounded-md text-primary bg-white hover:bg-primary/5 transition-colors"
               >
-                <HomeIcon className="h-4 w-4 mr-1" />
+                <HomeIcon className="h-4 w-4 mr-2" />
                 Retour
               </button>
+              <h2 className="text-xl font-serif font-bold text-primary">Mes factures</h2>
             </div>
             <InvoicesTab />
           </div>
         );
       case 'profile':
         return (
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden p-6">
-            <div className="flex items-center mb-4 space-x-4">
+          <div className="bg-white rounded-xl shadow-luxury overflow-hidden p-6">
+            <div className="flex items-center mb-6 space-x-4">
               <button 
                 onClick={() => setActiveTab('home')}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                className="inline-flex items-center px-4 py-2 border border-primary/20 text-sm font-medium rounded-md text-primary bg-white hover:bg-primary/5 transition-colors"
               >
-                <HomeIcon className="h-4 w-4 mr-1" />
+                <HomeIcon className="h-4 w-4 mr-2" />
                 Retour
               </button>
-              <h2 className="text-xl font-semibold">Mon profil</h2>
+              <h2 className="text-xl font-serif font-bold text-primary">Mon profil</h2>
             </div>
             <ProfileTab user={user} />
           </div>
@@ -364,7 +499,7 @@ export default function Dashboard({ user }: DashboardProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background-light luxury-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Message */}
         <motion.div
@@ -373,11 +508,12 @@ export default function Dashboard({ user }: DashboardProps) {
           transition={{ duration: 0.5 }}
           className="mb-8"
         >
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-3xl font-serif font-bold text-primary mb-2">
             Bienvenue, {user.name || 'Cher client'}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Voici votre tableau de bord personnel pour gérer vos réservations et votre profil.
+          <div className="w-20 h-1 bg-secondary mb-4"></div>
+          <p className="text-gray-600">
+            Votre espace personnel pour gérer vos rendez-vous et votre profil.
           </p>
         </motion.div>
 

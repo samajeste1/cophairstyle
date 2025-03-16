@@ -6,8 +6,7 @@ import {
   CheckCircleIcon, 
   ClockIcon, 
   CurrencyEuroIcon,
-  MapIcon,
-  SparklesIcon
+  MapIcon
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 
@@ -33,9 +32,6 @@ export default function DashboardStats() {
     loyaltyPoints: 0
   });
   const [loading, setLoading] = useState(true);
-  const [showPointsHistory, setShowPointsHistory] = useState(false);
-  const [pointsHistory, setPointsHistory] = useState<any[]>([]);
-  const [loadingHistory, setLoadingHistory] = useState(false);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -78,26 +74,6 @@ export default function DashboardStats() {
     }
   }, [session]);
 
-  const fetchPointsHistory = async () => {
-    if (loadingHistory) return;
-    
-    setLoadingHistory(true);
-    try {
-      const response = await fetch('/api/user/points-history');
-      if (response.ok) {
-        const data = await response.json();
-        setPointsHistory(data.history || []);
-        setShowPointsHistory(true);
-      } else {
-        console.error('Erreur lors de la récupération de l\'historique des points');
-      }
-    } catch (error) {
-      console.error('Erreur:', error);
-    } finally {
-      setLoadingHistory(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="py-4 text-center text-gray-500">
@@ -110,28 +86,23 @@ export default function DashboardStats() {
     {
       name: 'Réservations terminées',
       value: stats.completedBookings,
-      icon: <CheckCircleIcon className="h-6 w-6 text-green-500" />,
-      color: 'bg-green-50',
+      icon: <CheckCircleIcon className="h-6 w-6 text-success" />,
+      color: 'bg-success/10',
+      borderColor: 'border-success/20',
     },
     {
       name: 'En attente',
       value: stats.confirmedBookings,
-      icon: <ClockIcon className="h-6 w-6 text-blue-500" />,
-      color: 'bg-blue-50',
+      icon: <ClockIcon className="h-6 w-6 text-primary" />,
+      color: 'bg-primary/5',
+      borderColor: 'border-primary/20',
     },
     {
       name: 'Total dépensé',
       value: `${stats.totalSpent} €`,
-      icon: <CurrencyEuroIcon className="h-6 w-6 text-red-500" />,
-      color: 'bg-red-50',
-    },
-    {
-      name: 'Points de fidélité',
-      value: `${stats.loyaltyPoints} XP`,
-      icon: <SparklesIcon className="h-6 w-6 text-purple-500" />,
-      color: 'bg-purple-50',
-      onClick: fetchPointsHistory,
-      clickable: true
+      icon: <CurrencyEuroIcon className="h-6 w-6 text-secondary" />,
+      color: 'bg-secondary/10',
+      borderColor: 'border-secondary/20',
     },
   ];
 
@@ -139,78 +110,22 @@ export default function DashboardStats() {
 
   return (
     <div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         {statItems.map((item, index) => (
           <div 
             key={index} 
-            className={`${item.color} p-4 rounded-lg relative ${item.clickable ? 'cursor-pointer hover:shadow-md transition-shadow' : ''}`}
-            onClick={item.onClick}
+            className={`${item.color} p-6 rounded-xl border ${item.borderColor || 'border-transparent'} shadow-luxury relative`}
           >
             <div className="flex items-center">
-              <div className="mr-4">{item.icon}</div>
+              <div className="mr-4 p-3 rounded-full bg-white/10">{item.icon}</div>
               <div>
-                <p className="text-sm font-medium text-gray-500">{item.name}</p>
-                <p className="text-2xl font-semibold text-gray-900">{item.value}</p>
-                {item.clickable && (
-                  <p className="text-xs text-purple-600 mt-1">Cliquez pour voir l'historique</p>
-                )}
+                <p className={`text-sm font-medium text-gray-600 opacity-80`}>{item.name}</p>
+                <p className={`text-2xl font-bold text-primary`}>{item.value}</p>
               </div>
             </div>
           </div>
         ))}
       </div>
-
-      {/* Historique des points */}
-      {showPointsHistory && (
-        <div className="mt-6 bg-white p-4 rounded-lg shadow">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-medium text-gray-900">Historique des points de fidélité</h3>
-            <button 
-              onClick={() => setShowPointsHistory(false)}
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              Fermer
-            </button>
-          </div>
-          
-          {loadingHistory ? (
-            <div className="py-4 text-center text-gray-500">
-              Chargement de l'historique...
-            </div>
-          ) : pointsHistory.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Service</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Points</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {pointsHistory.map((entry, index) => (
-                    <tr key={index}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {new Date(entry.date).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {entry.serviceName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        +{entry.points} XP
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-center text-gray-500 py-4">
-              Aucun historique de points disponible.
-            </p>
-          )}
-        </div>
-      )}
     </div>
   );
 } 

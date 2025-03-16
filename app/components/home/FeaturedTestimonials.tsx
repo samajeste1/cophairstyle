@@ -34,16 +34,19 @@ export default function FeaturedTestimonials() {
   }, []);
 
   if (loading) {
-    return <div className="animate-pulse">Chargement...</div>;
+    return <div className="animate-pulse flex justify-center py-8">
+      <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
+    </div>;
   }
 
   return (
-    <section className="py-12 bg-gray-50">
+    <section className="py-16 bg-background-light luxury-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold text-gray-900">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-serif font-bold text-primary">
             Ce que nos clients disent
           </h2>
+          <div className="w-20 h-1 bg-secondary mx-auto my-4"></div>
           <p className="mt-4 text-lg text-gray-600">
             Découvrez les expériences de nos clients satisfaits
           </p>
@@ -53,15 +56,15 @@ export default function FeaturedTestimonials() {
           {reviews.slice(0, 3).map((review) => (
             <div
               key={review._id}
-              className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"
+              className="bg-white rounded-xl shadow-luxury p-6 hover:shadow-luxury-hover transition-all duration-300 border border-gray-100 hover:border-secondary/20"
             >
               <div className="flex items-center mb-4">
-                <div className="flex text-yellow-400">
+                <div className="flex text-secondary">
                   {[...Array(5)].map((_, i) => (
                     <StarIcon
                       key={i}
                       className={`h-5 w-5 ${
-                        i < review.rating ? 'text-yellow-400' : 'text-gray-200'
+                        i < review.rating ? 'text-secondary' : 'text-gray-200'
                       }`}
                     />
                   ))}
@@ -78,7 +81,7 @@ export default function FeaturedTestimonials() {
         <div className="mt-16 mb-8 text-center">
           <button
             onClick={() => router.push('/testimonials')}
-            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark transition-colors"
+            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-luxury text-primary bg-secondary hover:bg-secondary-light transition-colors hover:shadow-luxury-hover"
           >
             Voir tous les avis
           </button>
