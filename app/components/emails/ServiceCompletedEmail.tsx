@@ -89,7 +89,7 @@ export default function ServiceCompletedEmail({
 
           <Text style={footer}>
             Merci de votre confiance et à bientôt !<br />
-            L'équipe VTC
+            L'équipe CopHairStyle
           </Text>
         </Container>
       </Body>

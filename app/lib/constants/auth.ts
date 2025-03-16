@@ -48,7 +48,7 @@ export const AUTH_BUTTON_TEXT = {
 export const AUTH_TITLES = {
   SIGN_IN: 'Connectez-vous à votre compte',
   REGISTER: 'Créer un compte',
-  REGISTER_SUBTITLE: 'Rejoignez-nous pour profiter de nos services VTC',
+  REGISTER_SUBTITLE: 'Rejoignez-nous pour profiter de nos services de Coiffure haut de gamme',
   FORGOT_PASSWORD: 'Réinitialisation du mot de passe',
   FORGOT_PASSWORD_SUBTITLE: 'Saisissez votre adresse email pour recevoir un lien de réinitialisation',
   RESET_PASSWORD: 'Réinitialisation du mot de passe',

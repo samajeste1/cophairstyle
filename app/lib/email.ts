@@ -76,7 +76,7 @@ export async function sendConfirmationEmail(booking: BookingWithUser) {
     // Envoyer l'email au client
     await sendEmail({
       to: email,
-      subject: 'Confirmation de votre réservation VTC',
+      subject: 'Confirmation de votre réservation',
       html: clientEmailHtml,
     });
 
@@ -124,7 +124,7 @@ export async function sendBookingStatusEmail(booking: BookingWithUser, status: '
             <p style="color: #4a5568; font-size: 16px;">Le montant de votre réservation vous sera remboursé dans les plus brefs délais.</p>
           ` : ''}
           <p style="color: #4a5568; font-size: 16px;">Pour toute question, n'hésitez pas à nous contacter.</p>
-          <p style="color: #718096; font-size: 14px; margin-top: 40px;">Cordialement,<br>L'équipe VTC</p>
+          <p style="color: #718096; font-size: 14px; margin-top: 40px;">Cordialement,<br>L'équipe CopHairStyle</p>
         </div>
       `,
     });

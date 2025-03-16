@@ -26,7 +26,7 @@ export async function sendBookingConfirmation(userEmail: string, customerName: s
     const mailOptions = {
       from: process.env.GMAIL_USER,
       to: userEmail,
-      subject: 'Confirmation de votre réservation VTC',
+      subject: 'Confirmation de votre réservation',
       html: getBookingConfirmationTemplate({ booking, customerName }),
     };
 

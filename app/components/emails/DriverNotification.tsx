@@ -34,7 +34,7 @@ export default function DriverNotificationEmail({ booking }: DriverNotificationE
   return (
     <Html>
       <Head />
-      <Preview>Nouvelle réservation VTC à confirmer</Preview>
+      <Preview>Nouvelle réservation à confirmer</Preview>
       <Body style={main}>
         <Container style={container}>
           <Heading style={h1}>Nouvelle Réservation à Confirmer</Heading>

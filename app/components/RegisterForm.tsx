@@ -114,7 +114,7 @@ export const RegisterForm = () => {
   return (
     <AuthFormContainer
       title="Créer un compte"
-      subtitle="Rejoignez-nous pour profiter de nos services VTC"
+      subtitle="Rejoignez-nous pour profiter de nos services de Coiffure haut de gamme"
       successMessage={successMessage}
       footerContent={footerContent}
     >
