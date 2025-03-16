@@ -115,19 +115,24 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
     async redirect({ url, baseUrl }) {
-      // Si c'est après une connexion réussie
-      if (url.startsWith(baseUrl + '/auth/signin')) {
-        // On vérifie si c'est un compte staff directement via l'email dans l'URL
-        if (url.includes(process.env.STAFF_EMAIL!)) {
-          return `${baseUrl}/staff/dashboard`;
+      // Pour les URLs qui commencent par le baseUrl
+      if (url.startsWith(baseUrl)) {
+        // Si c'est la page de connexion, rediriger vers le dashboard approprié
+        if (url === `${baseUrl}/auth/signin`) {
+          return baseUrl;
         }
-        return `${baseUrl}/dashboard`;
+        return url;
       }
-      
-      // Pour toutes les autres URLs
-      if (url.startsWith(baseUrl)) return url;
-      if (url.startsWith('/')) return `${baseUrl}${url}`;
-      return url;
+      // Pour les URLs relatives
+      if (url.startsWith('/')) {
+        return `${baseUrl}${url}`;
+      }
+      // Pour les URLs externes autorisées
+      if (url.startsWith('http')) {
+        return url;
+      }
+      // Par défaut, rediriger vers la page d'accueil
+      return baseUrl;
     }
   },
   pages: {

@@ -38,8 +38,17 @@ export const SignIn = () => {
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    await signIn('google', { callbackUrl: callbackUrl });
-    setIsLoading(false);
+    try {
+      await signIn('google', {
+        callbackUrl,
+        redirect: true,
+      });
+    } catch (error) {
+      console.error('Erreur de connexion Google:', error);
+      toast.error(AUTH_ERRORS.GENERAL_ERROR);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleAppleSignIn = async () => {
@@ -194,7 +203,7 @@ export const SignIn = () => {
         className={AUTH_STYLES.SOCIAL_BUTTONS_CONTAINER}
       >
         <Button
-          onClick={() => handleSignIn('google')}
+          onClick={handleGoogleSignIn}
           isLoading={isLoading}
           variant="black"
           className={AUTH_STYLES.BUTTON}
