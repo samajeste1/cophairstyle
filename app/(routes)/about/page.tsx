@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 export default function AboutPage() {
+  const phoneNumber = process.env.NEXT_PUBLIC_PHONE_NUMBER || "+33 1 23 45 67 89";
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
@@ -87,7 +89,7 @@ export default function AboutPage() {
                 Besoin d'informations supplémentaires ?
               </p>
               <a 
-                href={`https://wa.me/${process.env.NEXT_PUBLIC_PHONE_NUMBER.replace(/\D/g, '')}?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20services%20de%20coiffure.`}
+                href={`https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=Bonjour,%20je%20souhaite%20des%20informations%20sur%20vos%20services%20de%20coiffure.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center px-6 py-3 rounded-full text-white bg-green-500 hover:bg-green-600 transition-colors duration-200 text-lg font-medium"
