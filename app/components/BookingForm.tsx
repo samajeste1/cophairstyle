@@ -4,6 +4,22 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
+import { 
+  CalendarDaysIcon, 
+  ClockIcon, 
+  CreditCardIcon,
+  BanknotesIcon,
+  BuildingLibraryIcon,
+  CheckCircleIcon,
+  StarIcon,
+  ScissorsIcon,
+  SparklesIcon
+} from '@heroicons/react/24/outline';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import BookingCalendar from './BookingCalendar';
 import PaymentMethodSelector from './payment/PaymentMethodSelector';
 
@@ -62,26 +78,15 @@ export default function BookingForm() {
       return;
     }
     
-    // Vérification supplémentaire pour s'assurer que les valeurs sont bien définies
     if (!selectedDateTime.date || !selectedDateTime.startTime || !selectedDateTime.endTime) {
       toast.error('Veuillez sélectionner un créneau horaire valide');
       console.error('Créneau horaire invalide:', selectedDateTime);
       return;
     }
 
-    // Déboguer les valeurs
-    console.log('Données de réservation à envoyer:', {
-      serviceId: selectedService._id,
-      date: selectedDateTime.date,
-      startTime: selectedDateTime.startTime,
-      endTime: selectedDateTime.endTime,
-      paymentMethod: selectedPaymentMethod
-    });
-
     try {
       setLoading(true);
       
-      // Créer la réservation
       const bookingResponse = await fetch('/api/bookings', {
         method: 'POST',
         headers: {
@@ -93,7 +98,7 @@ export default function BookingForm() {
           startTime: selectedDateTime.startTime,
           endTime: selectedDateTime.endTime,
           notes: notes,
-          status: 'pending', // La réservation est créée avec le statut "en attente"
+          status: 'pending',
           paymentMethod: selectedPaymentMethod,
           paymentStatus: 'pending'
         }),
@@ -107,9 +112,7 @@ export default function BookingForm() {
       const bookingData = await bookingResponse.json();
       const bookingId = bookingData._id;
 
-      // Si le mode de paiement est par carte, rediriger vers Stripe
       if (selectedPaymentMethod === 'card') {
-        // Créer une session de paiement Stripe
         const paymentResponse = await fetch('/api/payment/create-session', {
           method: 'POST',
           headers: {
@@ -132,11 +135,8 @@ export default function BookingForm() {
         }
 
         const { sessionUrl } = await paymentResponse.json();
-        
-        // Rediriger vers la page de paiement Stripe
         window.location.href = sessionUrl;
       } else {
-        // Pour les autres modes de paiement, rediriger vers la page de succès
         toast.success('Demande de réservation envoyée avec succès');
         router.push('/booking/success');
       }
@@ -155,134 +155,326 @@ export default function BookingForm() {
     setSelectedDateTime({ date, startTime, endTime });
   };
 
+  const getPaymentMethodIcon = (method: PaymentMethod) => {
+    switch (method) {
+      case 'card':
+        return <CreditCardIcon className="w-5 h-5" />;
+      case 'cash':
+        return <BanknotesIcon className="w-5 h-5" />;
+      case 'transfer':
+        return <BuildingLibraryIcon className="w-5 h-5" />;
+      default:
+        return null;
+    }
+  };
+
+  const getPaymentMethodLabel = (method: PaymentMethod) => {
+    switch (method) {
+      case 'card':
+        return 'Carte bancaire';
+      case 'cash':
+        return 'Espèces';
+      case 'transfer':
+        return 'Virement bancaire';
+      default:
+        return '';
+    }
+  };
+
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-2xl font-semibold mb-6">Prendre rendez-vous</h1>
-      
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Sélection du service */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Choisissez un service
-          </label>
-          <select
-            value={selectedService?._id || ''}
-            onChange={(e) => {
-              const service = services.find(s => s._id === e.target.value);
-              setSelectedService(service || null);
-            }}
-            className="w-full p-2 border rounded-md"
-            required
+    <div className="min-h-screen bg-black text-white">
+      {/* Hero Section */}
+      <div className="relative py-20 px-4">
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black opacity-90"></div>
+        <div className="relative max-w-4xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
           >
-            <option value="">Sélectionnez un service</option>
-            {services.map((service) => (
-              <option key={service._id} value={service._id}>
-                {service.name} - {service.duration}min - {service.price}€
-              </option>
-            ))}
-          </select>
+            <Badge className="mb-6 bg-gradient-to-r from-secondary to-accent text-black font-semibold px-6 py-2">
+              <SparklesIcon className="w-4 h-4 mr-2" />
+              Réservation Premium
+            </Badge>
+            <h1 className="text-5xl md:text-6xl font-serif font-bold mb-6 bg-gradient-to-r from-white via-secondary to-accent bg-clip-text text-transparent">
+              Réservez Votre
+              <span className="block text-secondary">Expérience Unique</span>
+            </h1>
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+              Choisissez votre service premium et réservez votre créneau pour une expérience de coiffure d'exception
+            </p>
+          </motion.div>
         </div>
+      </div>
 
-        {/* Description du service sélectionné */}
-        {selectedService && (
-          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-            <h3 className="font-medium text-lg mb-2">{selectedService.name}</h3>
-            <p className="text-gray-600 mb-2">{selectedService.description}</p>
-            <div className="flex justify-between text-sm text-gray-500">
-              <span>Durée : {selectedService.duration} minutes</span>
-              <span>Prix : {selectedService.price}€</span>
-            </div>
-          </div>
-        )}
+      <div className="max-w-6xl mx-auto px-4 pb-20">
+        <form onSubmit={handleSubmit} className="space-y-8">
+          
+          {/* Sélection du service */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <Card className="card-premium border-secondary/20">
+              <CardHeader>
+                <CardTitle className="flex items-center text-2xl text-white">
+                  <ScissorsIcon className="w-6 h-6 mr-3 text-secondary" />
+                  Choisissez Votre Service Premium
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Sélectionnez le service qui correspond à vos attentes
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {services.length === 0 ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin w-8 h-8 border-2 border-secondary border-t-transparent rounded-full mx-auto mb-4"></div>
+                    <p className="text-gray-400">Chargement des services...</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {services.map((service) => (
+                      <motion.div
+                        key={service._id}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`p-6 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
+                          selectedService?._id === service._id
+                            ? 'border-secondary bg-secondary/10 shadow-gold'
+                            : 'border-gray-700 hover:border-secondary/50 bg-gray-900/50'
+                        }`}
+                        onClick={() => setSelectedService(service)}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-3 mb-2">
+                              <h3 className="text-xl font-semibold text-white">{service.name}</h3>
+                              <Badge className="bg-secondary/20 text-secondary border-secondary/30">
+                                PREMIUM
+                              </Badge>
+                            </div>
+                            <p className="text-gray-300 mb-3">{service.description}</p>
+                            <div className="flex items-center space-x-6 text-sm">
+                              <div className="flex items-center text-gray-400">
+                                <ClockIcon className="w-4 h-4 mr-1" />
+                                {service.duration} min
+                              </div>
+                              <div className="flex items-center text-secondary font-semibold">
+                                <span className="text-2xl">{service.price}€</span>
+                              </div>
+                            </div>
+                          </div>
+                          {selectedService?._id === service._id && (
+                            <CheckCircleIcon className="w-8 h-8 text-secondary flex-shrink-0" />
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
 
-        {/* Calendrier des disponibilités */}
-        {selectedService && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-medium">Choisissez votre créneau</h3>
-            <BookingCalendar
-              onTimeSlotSelect={handleTimeSlotSelect}
-              selectedService={selectedService}
-            />
-          </div>
-        )}
+          {/* Calendrier des disponibilités */}
+          {selectedService && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
+              <Card className="card-premium border-secondary/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-2xl text-white">
+                    <CalendarDaysIcon className="w-6 h-6 mr-3 text-secondary" />
+                    Choisissez Votre Créneau
+                  </CardTitle>
+                  <CardDescription className="text-gray-400">
+                    Sélectionnez la date et l'heure qui vous conviennent
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BookingCalendar
+                    onTimeSlotSelect={handleTimeSlotSelect}
+                    selectedService={selectedService}
+                  />
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
-        {/* Sélection du mode de paiement */}
-        {selectedService && selectedDateTime && (
-          <PaymentMethodSelector
-            selectedMethod={selectedPaymentMethod}
-            onSelect={setSelectedPaymentMethod}
-          />
-        )}
+          {/* Sélection du mode de paiement */}
+          {selectedService && selectedDateTime && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+            >
+              <Card className="card-premium border-secondary/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-2xl text-white">
+                    <CreditCardIcon className="w-6 h-6 mr-3 text-secondary" />
+                    Mode de Paiement
+                  </CardTitle>
+                  <CardDescription className="text-gray-400">
+                    Choisissez votre méthode de paiement préférée
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {(['card', 'cash', 'transfer'] as PaymentMethod[]).map((method) => (
+                      <motion.div
+                        key={method}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`p-4 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
+                          selectedPaymentMethod === method
+                            ? 'border-secondary bg-secondary/10 shadow-gold'
+                            : 'border-gray-700 hover:border-secondary/50 bg-gray-900/50'
+                        }`}
+                        onClick={() => setSelectedPaymentMethod(method)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className={`p-2 rounded-lg ${
+                            selectedPaymentMethod === method ? 'bg-secondary text-black' : 'bg-gray-800 text-secondary'
+                          }`}>
+                            {getPaymentMethodIcon(method)}
+                          </div>
+                          <span className="font-medium text-white">{getPaymentMethodLabel(method)}</span>
+                          {selectedPaymentMethod === method && (
+                            <CheckCircleIcon className="w-5 h-5 text-secondary ml-auto" />
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
-        {/* Notes pour le coiffeur */}
-        {selectedService && selectedDateTime && selectedPaymentMethod && (
-          <div className="space-y-4">
-            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-              <h3 className="font-medium text-lg mb-4">Résumé de votre réservation</h3>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Service :</span>
-                  <span className="font-medium">{selectedService.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Date :</span>
-                  <span className="font-medium">{new Date(selectedDateTime.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Horaire :</span>
-                  <span className="font-medium">{selectedDateTime.startTime} - {selectedDateTime.endTime}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Prix :</span>
-                  <span className="font-medium">{selectedService.price}€</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Paiement :</span>
-                  <span className="font-medium">
-                    {selectedPaymentMethod === 'card' && 'Carte bancaire'}
-                    {selectedPaymentMethod === 'cash' && 'Espèces'}
-                    {selectedPaymentMethod === 'transfer' && 'Virement bancaire'}
-                  </span>
-                </div>
+          {/* Résumé et notes */}
+          {selectedService && selectedDateTime && selectedPaymentMethod && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
+              className="space-y-6"
+            >
+              {/* Résumé de la réservation */}
+              <Card className="card-premium border-secondary/20">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-2xl text-white">
+                    <StarIcon className="w-6 h-6 mr-3 text-secondary" />
+                    Résumé de Votre Réservation Premium
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Service :</span>
+                        <span className="font-semibold text-white">{selectedService.name}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Date :</span>
+                        <span className="font-semibold text-white">
+                          {new Date(selectedDateTime.date).toLocaleDateString('fr-FR', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                          })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Horaire :</span>
+                        <span className="font-semibold text-white">
+                          {selectedDateTime.startTime} - {selectedDateTime.endTime}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Durée :</span>
+                        <span className="font-semibold text-white">{selectedService.duration} minutes</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Paiement :</span>
+                        <span className="font-semibold text-white">{getPaymentMethodLabel(selectedPaymentMethod)}</span>
+                      </div>
+                      <Separator className="bg-gray-700" />
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400">Prix Total :</span>
+                        <span className="text-3xl font-bold text-secondary">{selectedService.price}€</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Notes pour le coiffeur */}
+              <Card className="card-premium border-secondary/20">
+                <CardHeader>
+                  <CardTitle className="text-xl text-white">Notes Personnalisées</CardTitle>
+                  <CardDescription className="text-gray-400">
+                    Partagez vos préférences ou informations importantes (optionnel)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="input-luxury w-full h-32 resize-none"
+                    placeholder="Ex: préférences de coiffure, allergies, demandes spéciales..."
+                    maxLength={500}
+                  />
+                  <p className="text-sm text-gray-500 mt-2">
+                    {500 - notes.length} caractères restants
+                  </p>
+                </CardContent>
+              </Card>
+
+              {/* Bouton de soumission */}
+              <div className="text-center">
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="btn-gold text-lg px-12 py-4 h-auto"
+                >
+                  {loading ? (
+                    <div className="flex items-center space-x-2">
+                      <div className="animate-spin w-5 h-5 border-2 border-black border-t-transparent rounded-full"></div>
+                      <span>Traitement en cours...</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center space-x-2">
+                      {selectedPaymentMethod === 'card' ? (
+                        <>
+                          <CreditCardIcon className="w-5 h-5" />
+                          <span>Procéder au Paiement</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircleIcon className="w-5 h-5" />
+                          <span>Confirmer la Réservation</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </Button>
+
+                <p className="text-sm text-gray-400 mt-4 max-w-2xl mx-auto">
+                  {selectedPaymentMethod === 'card' 
+                    ? 'Vous allez être redirigé vers une page de paiement sécurisée. Votre réservation sera confirmée automatiquement après le paiement.'
+                    : 'Votre demande sera examinée par notre équipe qui la confirmera dans les plus brefs délais. Vous recevrez une notification par email une fois la réservation confirmée.'}
+                </p>
               </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Notes pour le coiffeur (optionnel)
-              </label>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="w-full p-2 border rounded-md"
-                rows={3}
-                placeholder="Ex: préférences de coiffure, informations importantes..."
-                maxLength={500}
-              />
-              <p className="text-sm text-gray-500 mt-1">
-                {500 - notes.length} caractères restants
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Bouton de soumission */}
-        <button
-          type="submit"
-          disabled={loading || !selectedService || !selectedDateTime || !selectedPaymentMethod}
-          className={`w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500
-            ${(loading || !selectedService || !selectedDateTime || !selectedPaymentMethod) ? 'opacity-50 cursor-not-allowed' : ''}`}
-        >
-          {loading ? 'Envoi en cours...' : selectedPaymentMethod === 'card' ? 'Procéder au paiement' : 'Demander la réservation'}
-        </button>
-
-        {/* Message d'information */}
-        <p className="text-sm text-gray-500 text-center mt-4">
-          {selectedPaymentMethod === 'card' 
-            ? 'Vous allez être redirigé vers une page de paiement sécurisée. Votre réservation sera confirmée automatiquement après le paiement.'
-            : 'Votre demande sera examinée par le coiffeur qui la confirmera dans les plus brefs délais. Vous recevrez une notification par email une fois la réservation confirmée.'}
-        </p>
-      </form>
+            </motion.div>
+          )}
+        </form>
+      </div>
     </div>
   );
 }

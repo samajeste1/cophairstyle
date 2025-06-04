@@ -1,30 +1,78 @@
 import type { Metadata } from 'next';
-import { Montserrat, Playfair_Display } from 'next/font/google';
+import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
+import { Providers } from './providers';
 import { Toaster } from 'sonner';
-import AuthProvider from '@/app/components/providers/AuthProvider';
-import Navbar from './components/Navbar';
-import { Suspense } from 'react';
-import LoadingScreen from '@/app/components/ui/LoadingScreen';
-import ClientProvider from './components/providers/ClientProvider';
-import AutoSync from './components/AutoSync';
+import Navbar from './components/basics/Navbar';
+import Footer from './components/basics/Footer';
 
-const montserrat = Montserrat({ 
+const inter = Inter({ 
   subsets: ['latin'],
-  variable: '--font-montserrat',
-  display: 'swap',
+  variable: '--font-inter',
+  display: 'swap'
 });
 
 const playfair = Playfair_Display({ 
   subsets: ['latin'],
   variable: '--font-playfair',
-  display: 'swap',
+  display: 'swap'
 });
 
-// ce code correspond au texte de l'onglet du navigateur
 export const metadata: Metadata = {
-  title: 'CopHairstyle - Salon de coiffure de luxe',
-  description: 'Service de coupes haut de gamme pour hommes et femmes',
+  title: {
+    default: 'CopHairStyle - Salon de Coiffure Premium',
+    template: '%s | CopHairStyle'
+  },
+  description: 'Découvrez l\'excellence d\'un service de coiffure haut de gamme où tradition et modernité se rencontrent pour créer votre style unique.',
+  keywords: ['coiffure', 'salon', 'premium', 'paris', 'coupe', 'coloration', 'styling'],
+  authors: [{ name: 'CopHairStyle' }],
+  creator: 'CopHairStyle',
+  publisher: 'CopHairStyle',
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    url: '/',
+    title: 'CopHairStyle - Salon de Coiffure Premium',
+    description: 'Découvrez l\'excellence d\'un service de coiffure haut de gamme où tradition et modernité se rencontrent pour créer votre style unique.',
+    siteName: 'CopHairStyle',
+    images: [
+      {
+        url: '/images/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'CopHairStyle - Salon de Coiffure Premium',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CopHairStyle - Salon de Coiffure Premium',
+    description: 'Découvrez l\'excellence d\'un service de coiffure haut de gamme où tradition et modernité se rencontrent pour créer votre style unique.',
+    images: ['/images/og-image.jpg'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+  },
 };
 
 export default function RootLayout({
@@ -33,33 +81,36 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${montserrat.variable} ${playfair.variable}`}>
-      <body className={`${montserrat.className} min-h-screen flex flex-col`}>
-        <AuthProvider>
-          <ClientProvider>
-            <Suspense fallback={<LoadingScreen />}>
-              <AutoSync />
-              <Navbar />
-              <main className="flex-grow">
-                {children}
-              </main>
-              <footer className="bg-primary text-white py-6">
-                <div className="container mx-auto px-4">
-                  <div className="flex flex-col md:flex-row justify-between items-center">
-                    <div className="mb-4 md:mb-0">
-                      <h3 className="text-xl font-serif font-bold mb-2">CopHairstyle</h3> {/* ce code correspond au Footer */}
-                      <p className="text-sm text-gray-300">Service de coiffure haut de gamme</p>
-                    </div>
-                    <div className="text-sm text-gray-300">
-                      &copy; {new Date().getFullYear()} CopHairstyle. Tous droits réservés.
-                    </div>
-                  </div>
-                </div>
-              </footer>
-              <Toaster position="top-center" richColors closeButton />
-            </Suspense>
-          </ClientProvider>
-        </AuthProvider>
+    <html lang="fr" className={`${inter.variable} ${playfair.variable}`}>
+      <head>
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="theme-color" content="#FFD700" />
+        <meta name="msapplication-TileColor" content="#000000" />
+      </head>
+      <body className="font-sans antialiased bg-black text-white">
+        <Providers>
+          <div className="min-h-screen flex flex-col">
+            <Navbar />
+            <main className="flex-1 pt-20">
+              {children}
+            </main>
+            <Footer />
+          </div>
+          <Toaster 
+            position="top-right"
+            toastOptions={{
+              style: {
+                background: '#1a1a1a',
+                color: '#ffffff',
+                border: '1px solid #FFD700',
+              },
+            }}
+          />
+        </Providers>
       </body>
     </html>
   );
