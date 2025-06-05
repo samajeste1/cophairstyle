@@ -214,13 +214,28 @@ body {
 
 /* Classes premium pour les composants */
 .card-premium {
+  background: white;
+  border: 1px solid rgba(229, 231, 235, 1); /* border-gray-200 */
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+}
+
+.card-premium:hover {
+  background: rgba(249, 250, 251, 1); /* bg-gray-50 */
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); /* shadow-xl */
+  transform: translateY(-2px);
+}
+
+/* Variante sombre pour les pages qui en ont besoin (booking, etc.) */
+.card-premium-dark {
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(26, 26, 26, 0.9) 100%);
   border: 1px solid rgba(255, 215, 0, 0.2);
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
 }
 
-.card-premium:hover {
+.card-premium-dark:hover {
   border-color: rgba(255, 215, 0, 0.4);
   box-shadow: 0 8px 32px rgba(255, 215, 0, 0.1);
   transform: translateY(-2px);
@@ -329,16 +344,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #1a1a1a;
+  background: #f1f1f1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #FFD700, #FFA500);
+  background: linear-gradient(135deg, #d4af37, #9c7c38);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #FFA500, #FFD700);
+  background: linear-gradient(135deg, #9c7c38, #d4af37);
 }
 
 /* Effets de brillance */

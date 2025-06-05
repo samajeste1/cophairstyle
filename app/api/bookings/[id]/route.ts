@@ -23,10 +23,8 @@ async function isAuthorized(booking: any) {
 }
 
 // GET /api/bookings/[id]
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await dbConnect();
     const BookingModel = mongoose.models.Booking;
@@ -50,16 +48,14 @@ export async function GET(
 }
 
 // PUT /api/bookings/[id]
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await dbConnect();
     const BookingModel = mongoose.models.Booking;
     const booking = await BookingModel.findById(params.id);
     
-    if (!await isAuthorized(booking)) {
+    if (!(await isAuthorized(booking))) {
       return NextResponse.json(
         { error: 'Non autorisé' },
         { status: 401 }
@@ -184,16 +180,14 @@ export async function PUT(
 }
 
 // DELETE /api/bookings/[id]
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await dbConnect();
     const BookingModel = mongoose.models.Booking;
     const booking = await BookingModel.findById(params.id);
     
-    if (!await isAuthorized(booking)) {
+    if (!(await isAuthorized(booking))) {
       return NextResponse.json(
         { error: 'Non autorisé' },
         { status: 401 }

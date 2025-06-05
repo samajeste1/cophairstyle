@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { salonInfo } from '@/app/lib/config/info';
+import { PremiumButton } from '@/components/ui/premium-button';
 import { 
   Bars3Icon,
   XMarkIcon,
@@ -19,7 +21,10 @@ import {
   SparklesIcon,
   HomeIcon,
   PhotoIcon,
-  Cog6ToothIcon
+  Cog6ToothIcon,
+  StarIcon,
+  UserCircleIcon,
+  ClockIcon
 } from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,10 +34,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const { session, status } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const userButtonRef = useRef<HTMLButtonElement>(null);
 
   // Gestion du scroll pour changer l'apparence de la navbar
   useEffect(() => {
@@ -53,11 +61,24 @@ export default function Navbar() {
           !buttonRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
       }
+      
+      if (userMenuRef.current && 
+          userButtonRef.current && 
+          !userMenuRef.current.contains(event.target as Node) && 
+          !userButtonRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Fermer le menu mobile lors du changement de route
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setIsUserMenuOpen(false);
+  }, [pathname]);
 
   // Navigation principale - Suppression de "À Propos"
   const navLinks = [
@@ -79,14 +100,14 @@ export default function Navbar() {
       id: 'testimonials', 
       href: '/testimonials', 
       label: 'Avis',
-      icon: ChatBubbleBottomCenterTextIcon,
+      icon: StarIcon,
       description: 'Témoignages clients'
     },
     { 
       id: 'contact', 
       href: '/contact', 
       label: 'Contact',
-      icon: PhoneIcon,
+      icon: ChatBubbleBottomCenterTextIcon,
       description: 'Nous contacter'
     }
   ];
@@ -104,6 +125,7 @@ export default function Navbar() {
   const handleSignOut = async () => {
     await signOut({ callbackUrl: '/' });
     setIsMenuOpen(false);
+    setIsUserMenuOpen(false);
   };
 
   return (
@@ -113,8 +135,8 @@ export default function Navbar() {
       transition={{ duration: 0.6, ease: "easeOut" }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-black/95 backdrop-blur-md border-b border-secondary/20' 
-          : 'bg-black/90 backdrop-blur-sm'
+          ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-gray-200/50' 
+          : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -124,19 +146,32 @@ export default function Navbar() {
           <motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            className="flex-shrink-0"
           >
             <Link 
               href="/" 
               className="flex items-center space-x-3 group"
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center shadow-gold">
-                <ScissorsIcon className="w-7 h-7 text-black" />
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                isScrolled 
+                  ? 'bg-gradient-to-br from-primary to-primary-dark shadow-lg' 
+                  : 'bg-gradient-to-br from-primary to-primary-dark shadow-lg border border-gray-200'
+              }`}>
+                <ScissorsIcon className={`w-7 h-7 transition-colors duration-300 ${
+                  isScrolled ? 'text-white' : 'text-white'
+                }`} />
               </div>
               <div className="hidden sm:block">
-                <span className="text-2xl font-serif font-bold bg-gradient-to-r from-white via-secondary to-accent bg-clip-text text-transparent">
-                  {process.env.NEXT_PUBLIC_SALON_NAME || "CopHairStyle"}
-                </span>
-                <p className="text-xs text-gray-400 -mt-1">Salon de Coiffure Premium</p>
+                <h1 className={`text-2xl font-serif font-bold transition-colors duration-300 ${
+                  isScrolled ? 'text-gray-900' : 'text-gray-900'
+                }`}>
+                  {salonInfo.name}
+                </h1>
+                <p className={`text-sm transition-colors duration-300 ${
+                  isScrolled ? 'text-gray-600' : 'text-gray-700'
+                }`}>
+                  Salon de Coiffure Premium
+                </p>
               </div>
             </Link>
           </motion.div>
@@ -158,11 +193,15 @@ export default function Navbar() {
                     href={link.href}
                     className={`group relative px-4 py-3 rounded-xl transition-all duration-300 flex items-center space-x-2 ${
                       isActive 
-                        ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30' 
-                        : 'text-gray-300 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
+                        ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30'
+                        : 'text-gray-700 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
                     }`}
                   >
-                    <Icon className={`w-5 h-5 transition-all duration-300 ${isActive ? 'text-secondary' : 'group-hover:text-secondary group-hover:scale-110'}`} />
+                    <Icon className={`w-5 h-5 transition-all duration-300 ${
+                      isActive 
+                        ? 'text-secondary'
+                        : 'group-hover:text-secondary group-hover:scale-110'
+                    }`} />
                     <span className="font-medium transition-all duration-300 group-hover:font-semibold">{link.label}</span>
                     
                     {/* Indicateur de navigation active */}
@@ -199,11 +238,15 @@ export default function Navbar() {
                         href={link.href}
                         className={`group relative px-4 py-3 rounded-xl transition-all duration-300 flex items-center space-x-2 ${
                           isActive 
-                            ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30' 
-                            : 'text-gray-300 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
+                            ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30'
+                            : 'text-gray-700 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
                         }`}
                       >
-                        <Icon className={`w-5 h-5 transition-all duration-300 ${isActive ? 'text-secondary' : 'group-hover:text-secondary group-hover:scale-110'}`} />
+                        <Icon className={`w-5 h-5 transition-all duration-300 ${
+                          isActive 
+                            ? 'text-secondary'
+                            : 'group-hover:text-secondary group-hover:scale-110'
+                        }`} />
                         <span className="font-medium transition-all duration-300 group-hover:font-semibold">{link.label}</span>
                       </Link>
                     </motion.div>
@@ -215,64 +258,129 @@ export default function Navbar() {
             {/* Boutons d'authentification */}
             <div className="hidden lg:flex items-center space-x-3">
               {session ? (
-                <div className="flex items-center space-x-3">
-                  {/* Nom d'utilisateur cliquable vers le dashboard */}
-                  <motion.div
+                <div className="relative">
+                  {/* Menu utilisateur dropdown */}
+                  <motion.button
+                    ref={userButtonRef}
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    className={`group relative px-4 py-3 rounded-xl transition-all duration-300 flex items-center space-x-2 ${
+                      isUserMenuOpen || pathname === '/dashboard'
+                        ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30'
+                        : 'text-gray-700 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
+                    }`}
                   >
-                    <Link
-                      href="/dashboard"
-                      className={`group relative px-4 py-3 rounded-xl transition-all duration-300 flex items-center space-x-2 ${
-                        pathname === '/dashboard'
-                          ? 'bg-secondary/20 text-secondary shadow-gold border border-secondary/30' 
-                          : 'text-gray-300 hover:text-secondary hover:bg-secondary/10 hover:shadow-gold border border-transparent hover:border-secondary/20'
+                    <UserIcon className={`w-5 h-5 transition-all duration-300 ${
+                      isUserMenuOpen || pathname === '/dashboard'
+                        ? 'text-secondary'
+                        : 'group-hover:text-secondary group-hover:scale-110'
+                    }`} />
+                    <span className="font-medium transition-all duration-300 group-hover:font-semibold">
+                      {session.user?.name || session.user?.email?.split('@')[0] || 'Mon Profil'}
+                    </span>
+                    <motion.div
+                      animate={{ rotate: isUserMenuOpen ? 180 : 0 }}
+                      transition={{ duration: 0.2 }}
+                      className={`w-4 h-4 transition-colors duration-300 ${
+                        isUserMenuOpen || pathname === '/dashboard'
+                          ? 'text-secondary'
+                          : 'group-hover:text-secondary'
                       }`}
                     >
-                      <UserIcon className={`w-5 h-5 transition-all duration-300 ${pathname === '/dashboard' ? 'text-secondary' : 'group-hover:text-secondary group-hover:scale-110'}`} />
-                      <span className="font-medium transition-all duration-300 group-hover:font-semibold">
-                        {session.user?.name || session.user?.email?.split('@')[0] || 'Mon Profil'}
-                      </span>
-                      {pathname === '/dashboard' && (
-                        <motion.div
-                          layoutId="navbar-user-indicator"
-                          className="absolute inset-x-0 bottom-0 h-0.5 bg-secondary rounded-full"
-                          initial={false}
-                          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                        />
-                      )}
-                    </Link>
-                  </motion.div>
-                  <Button
-                    onClick={handleSignOut}
-                    variant="outline"
-                    className="btn-gold-outline"
-                  >
-                    <ArrowRightOnRectangleIcon className="w-4 h-4 mr-2" />
-                    Déconnexion
-                  </Button>
+                      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </motion.div>
+                    
+                    {/* Indicateur si on est sur le dashboard */}
+                    {pathname === '/dashboard' && (
+                      <motion.div
+                        layoutId="navbar-user-indicator"
+                        className="absolute inset-x-0 bottom-0 h-0.5 bg-secondary rounded-full"
+                        initial={false}
+                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                      />
+                    )}
+                  </motion.button>
+
+                  {/* Menu dropdown */}
+                  <AnimatePresence>
+                    {isUserMenuOpen && (
+                      <motion.div
+                        ref={userMenuRef}
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden z-50"
+                      >
+                        {/* En-tête du menu */}
+                        <div className="bg-gradient-to-r from-secondary/10 to-secondary/5 p-4 border-b border-gray-100">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center">
+                              <UserIcon className="w-6 h-6 text-secondary" />
+                            </div>
+                            <div>
+                              <p className="font-semibold text-gray-900">{session.user?.name || 'Utilisateur'}</p>
+                              <p className="text-sm text-gray-600">{session.user?.email}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Options du menu */}
+                        <div className="py-2">
+                          <Link
+                            href="/dashboard"
+                            onClick={() => setIsUserMenuOpen(false)}
+                            className="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-secondary/10 hover:text-secondary transition-all duration-200"
+                          >
+                            <div className="w-8 h-8 bg-secondary/10 rounded-lg flex items-center justify-center">
+                              <UserCircleIcon className="w-5 h-5 text-secondary" />
+                            </div>
+                            <div>
+                              <p className="font-medium">Mon Profil</p>
+                              <p className="text-xs text-gray-500">Gérer mes informations</p>
+                            </div>
+                          </Link>
+                          
+                          <button
+                            onClick={handleSignOut}
+                            className="w-full flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-red-50 hover:text-red-600 transition-all duration-200"
+                          >
+                            <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                              <ArrowRightOnRectangleIcon className="w-5 h-5 text-red-600" />
+                            </div>
+                            <div>
+                              <p className="font-medium">Déconnexion</p>
+                              <p className="text-xs text-gray-500">Quitter mon compte</p>
+                            </div>
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ) : (
                 <div className="flex items-center space-x-3">
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="btn-gold-outline"
+                  <PremiumButton
+                    variant="primary"
+                    icon={CalendarDaysIcon}
+                    href="/booking"
+                    className="text-sm"
                   >
-                    <Link href="/auth/signin">
-                      <ArrowLeftOnRectangleIcon className="w-4 h-4 mr-2" />
-                      Connexion
-                    </Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="btn-gold"
+                    Réserver
+                  </PremiumButton>
+                  
+                  <PremiumButton
+                    variant="primary"
+                    icon={ArrowLeftOnRectangleIcon}
+                    href="/auth/signin"
+                    className="text-sm"
                   >
-                    <Link href="/booking">
-                      <CalendarDaysIcon className="w-4 h-4 mr-2" />
-                      Réserver
-                    </Link>
-                  </Button>
+                    Connexion
+                  </PremiumButton>
+                  
                 </div>
               )}
             </div>
@@ -282,7 +390,11 @@ export default function Navbar() {
               ref={buttonRef}
               whileTap={{ scale: 0.95 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-secondary/20 text-secondary border border-secondary/30 hover:bg-secondary/30 transition-all duration-300"
+              className={`lg:hidden p-2 rounded-xl transition-all duration-300 ${
+                isScrolled 
+                  ? 'bg-gray-100 text-gray-700 border border-gray-300 hover:bg-secondary/10 hover:border-secondary hover:text-secondary' 
+                  : 'bg-secondary/20 text-secondary border border-secondary/30 hover:bg-secondary/30'
+              }`}
             >
               <AnimatePresence mode="wait">
                 {isMenuOpen ? (
@@ -321,7 +433,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="lg:hidden bg-black/95 backdrop-blur-md border-t border-secondary/20"
+            className="lg:hidden bg-white/95 backdrop-blur-md border-t border-gray-200"
           >
             <div className="max-w-7xl mx-auto px-4 py-6 space-y-4">
               
@@ -344,13 +456,13 @@ export default function Navbar() {
                         className={`flex items-center space-x-3 p-4 rounded-xl transition-all duration-300 ${
                           isActive 
                             ? 'bg-secondary/20 text-secondary border border-secondary/30' 
-                            : 'text-gray-300 hover:text-secondary hover:bg-secondary/10 border border-transparent hover:border-secondary/20'
+                            : 'text-gray-700 hover:text-secondary hover:bg-secondary/10 border border-transparent hover:border-secondary/20'
                         }`}
                       >
                         <Icon className="w-6 h-6" />
                         <div>
                           <span className="font-medium">{link.label}</span>
-                          <p className="text-sm text-gray-500">{link.description}</p>
+                          <p className="text-sm text-gray-600">{link.description}</p>
                         </div>
                       </Link>
                     </motion.div>
@@ -361,8 +473,8 @@ export default function Navbar() {
               {/* User Links */}
               {session && userLinks.length > 0 && (
                 <>
-                  <div className="border-t border-gray-700 pt-4">
-                    <p className="text-sm font-medium text-gray-400 mb-3 px-4">Actions Rapides</p>
+                  <div className="border-t border-gray-200 pt-4">
+                    <p className="text-sm font-medium text-gray-600 mb-3 px-4">Actions Rapides</p>
                     <div className="space-y-2">
                       {userLinks.map((link, index) => {
                         const Icon = link.icon;
@@ -381,7 +493,7 @@ export default function Navbar() {
                               className={`flex items-center space-x-3 p-4 rounded-xl transition-all duration-300 ${
                                 isActive 
                                   ? 'bg-secondary/20 text-secondary border border-secondary/30' 
-                                  : 'text-gray-300 hover:text-secondary hover:bg-secondary/10 border border-transparent hover:border-secondary/20'
+                                  : 'text-gray-700 hover:text-secondary hover:bg-secondary/10 border border-transparent hover:border-secondary/20'
                               }`}
                             >
                               <Icon className="w-6 h-6" />
@@ -396,7 +508,7 @@ export default function Navbar() {
               )}
 
               {/* Auth Section */}
-              <div className="border-t border-gray-700 pt-4">
+              <div className="border-t border-gray-200 pt-4">
                 {session ? (
                   <div className="space-y-3">
                     {/* Profil utilisateur cliquable vers dashboard */}
@@ -406,7 +518,7 @@ export default function Navbar() {
                       className={`flex items-center space-x-3 p-4 rounded-xl transition-all duration-300 ${
                         pathname === '/dashboard'
                           ? 'bg-secondary/20 text-secondary border border-secondary/30' 
-                          : 'bg-secondary/10 hover:bg-secondary/20 border border-secondary/20 hover:border-secondary/30'
+                          : 'bg-gray-50 hover:bg-secondary/10 border border-gray-200 hover:border-secondary/30'
                       }`}
                     >
                       <div className="flex items-center space-x-3">
@@ -414,8 +526,8 @@ export default function Navbar() {
                           <UserIcon className="w-6 h-6 text-secondary" />
                         </div>
                         <div>
-                          <p className="font-medium text-white">{session.user?.name || 'Mon Profil'}</p>
-                          <p className="text-sm text-gray-400">{session.user?.email}</p>
+                          <p className="font-medium text-gray-900">{session.user?.name || 'Mon Profil'}</p>
+                          <p className="text-sm text-gray-600">{session.user?.email}</p>
                         </div>
                       </div>
                       <Cog6ToothIcon className="w-5 h-5 text-secondary ml-auto" />
@@ -431,25 +543,27 @@ export default function Navbar() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <Button
-                      asChild
-                      variant="outline"
-                      className="w-full btn-gold-outline"
-                    >
-                      <Link href="/auth/signin" onClick={() => setIsMenuOpen(false)}>
-                        <ArrowLeftOnRectangleIcon className="w-5 h-5 mr-2" />
+                    <div onClick={() => setIsMenuOpen(false)}>
+                      <PremiumButton
+                        variant="outline"
+                        icon={ArrowLeftOnRectangleIcon}
+                        href="/auth/signin"
+                        className="w-full"
+                      >
                         Connexion
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      className="w-full btn-gold"
-                    >
-                      <Link href="/booking" onClick={() => setIsMenuOpen(false)}>
-                        <CalendarDaysIcon className="w-5 h-5 mr-2" />
+                      </PremiumButton>
+                    </div>
+                    
+                    <div onClick={() => setIsMenuOpen(false)}>
+                      <PremiumButton
+                        variant="primary"
+                        icon={CalendarDaysIcon}
+                        href="/booking"
+                        className="w-full"
+                      >
                         Réserver Maintenant
-                      </Link>
-                    </Button>
+                      </PremiumButton>
+                    </div>
                   </div>
                 )}
               </div>

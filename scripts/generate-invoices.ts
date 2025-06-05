@@ -10,8 +10,8 @@ config({ path: '.env.local' });
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://samy:admin@first.c8mfp.mongodb.net/cophairstyle?retryWrites=true&w=majority&appName=first';
 
 // Initialisation de Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2025-01-27.acacia'
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: '2025-02-24.acacia'
 });
 
 async function generateInvoicesForExistingBookings() {

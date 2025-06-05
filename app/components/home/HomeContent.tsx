@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import FeaturedTestimonials from "@/app/components/home/FeaturedTestimonials";
+import { salonInfo } from '@/app/lib/config/info';
 import { 
   ScissorsIcon, 
   ClockIcon, 
@@ -167,12 +168,12 @@ export default function HomeContent({ services }: HomeContentProps) {
               className="text-center lg:text-left"
             >
               <motion.div variants={fadeInUp} className="mb-6">
-                <Badge className="mb-4 px-4 py-2 bg-primary/10 text-primary border-primary/20">
+                <Badge className="mb-4 px-4 py-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300">
                   ✨ Salon de Coiffure Haut de Gamme
                 </Badge>
                 <h1 className="text-5xl lg:text-7xl font-serif font-bold text-gray-900 leading-tight">
                   <span className="bg-gradient-to-r from-primary via-primary-dark to-secondary bg-clip-text text-transparent">
-                    CopHairStyle
+                    {salonInfo.name}
                   </span>
                 </h1>
                 <p className="text-xl lg:text-2xl text-gray-600 mt-6 font-light">
@@ -206,10 +207,12 @@ export default function HomeContent({ services }: HomeContentProps) {
                     Réserver Maintenant
                   </Button>
                 </Link>
-                <Button variant="outline" size="lg" className="border-2 border-gray-300 hover:border-primary text-gray-700 hover:text-primary px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300">
-                  <PlayIcon className="w-6 h-6 mr-2" />
-                  Découvrir le Salon
-                </Button>
+                <Link href="/gallery">
+                  <Button variant="outline" size="lg" className="border-2 border-gray-300 hover:border-primary text-gray-700 hover:text-primary px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300">
+                    <PlayIcon className="w-6 h-6 mr-2" />
+                    Découvrir notre galerie
+                 </Button>
+                </Link>
               </motion.div>
 
               {/* Avis clients en vedette */}
@@ -236,11 +239,11 @@ export default function HomeContent({ services }: HomeContentProps) {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="relative"
             >
-              <div className="relative w-full h-[900px] rounded-3xl overflow-hidden shadow-2xl">
+              <div className="relative w-full h-[700px] rounded-3xl overflow-hidden shadow-2xl">
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent z-10"></div>
                 <Image
                   src="/images/barber.jpg"
-                  alt="Salon de coiffure CopHairStyle - Intérieur moderne et élégant"
+                  alt={`Salon de coiffure ${salonInfo.name} - Intérieur moderne et élégant`}
                   fill
                   className="object-cover"
                   priority
@@ -253,12 +256,41 @@ export default function HomeContent({ services }: HomeContentProps) {
                   <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900">Ouvert aujourd'hui</h3>
-                        <p className="text-gray-600">9h00 - 19h00</p>
+                        {(() => {
+                          const now = new Date();
+                          const currentHour = now.getHours();
+                          const currentMinutes = now.getMinutes();
+                          const currentTime = currentHour + currentMinutes/60;
+                          
+                          const isOpen = currentTime >= 9 && currentTime <= 19;
+                          
+                          return (
+                            <>
+                              <h3 className={`text-lg font-semibold flex items-center gap-2 ${isOpen ? 'text-green-600' : 'text-red-600'}`}>
+                                {isOpen ? (
+                                  <>
+                                    Ouvert actuellement
+                                    <span role="img" aria-label="happy">😊</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    Fermé actuellement
+                                    <span role="img" aria-label="sad">😔</span>
+                                  </>
+                                )}
+                              </h3>
+                              <p className="text-gray-600">
+                                9h00 - 19h00
+                                <span className="text-sm ml-2">
+                                  {`(${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')})`}
+                                </span>
+                              </p>
+                            </>
+                          )
+                        })()}
                       </div>
                       <div className="text-right">
-                        <p className="text-sm text-gray-500">123 Avenue des Champs-Élysées</p>
-                        <p className="text-sm text-gray-500">75008 Paris</p>
+                        <p className="text-sm text-gray-500">{salonInfo.address}</p>
                       </div>
                     </div>
                   </div>
@@ -313,7 +345,7 @@ export default function HomeContent({ services }: HomeContentProps) {
             variants={fadeInUp}
             className="text-center mb-16"
           >
-            <Badge className="mb-4 px-4 py-2 bg-secondary/10 text-secondary border-secondary/20">
+            <Badge className="mb-4 px-4 py-2 bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/20 hover:border-secondary/30 transition-all duration-300">
               💎 Services Premium
             </Badge>
             <h2 className="text-4xl lg:text-5xl font-serif font-bold text-gray-900 mb-6">
@@ -400,13 +432,13 @@ export default function HomeContent({ services }: HomeContentProps) {
                   </p>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Button asChild className="bg-primary hover:bg-primary-dark text-white">
-                      <Link href="tel:+33142657890">
+                      <Link href={`tel:${salonInfo.phone}`}>
                         <PhoneIcon className="w-4 h-4 mr-2" />
                         Appeler le salon
                       </Link>
                     </Button>
                     <Button variant="outline" asChild>
-                      <Link href="mailto:contact@cophairstyle.fr">
+                      <Link href={`mailto:${salonInfo.email}`}>
                         <EnvelopeIcon className="w-4 h-4 mr-2" />
                         Nous contacter
                       </Link>
@@ -430,7 +462,7 @@ export default function HomeContent({ services }: HomeContentProps) {
             className="text-center mb-16"
           >
             <h2 className="text-4xl lg:text-5xl font-serif font-bold text-gray-900 mb-6">
-              Pourquoi Choisir CopHairStyle ?
+              Pourquoi Choisir {salonInfo.name} ?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               Notre engagement envers l'excellence et votre satisfaction fait de nous 
@@ -451,13 +483,13 @@ export default function HomeContent({ services }: HomeContentProps) {
                 <motion.div
                   key={feature.title}
                   variants={fadeInUp}
-                  className="text-center group"
+                  className="text-center group p-6 rounded-2xl hover:bg-white hover:shadow-2xl hover:shadow-primary/20 transition-all duration-500 ease-in-out transform hover:-translate-y-2 cursor-pointer border-2 border-gray-100 hover:border-primary/30"
                 >
-                  <div className="w-20 h-20 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-gradient-to-br group-hover:from-primary/20 group-hover:to-secondary/20 transition-all duration-300">
-                    <IconComponent className="w-10 h-10 text-primary" />
+                  <div className="w-20 h-20 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:bg-gradient-to-br group-hover:from-primary/40 group-hover:to-secondary/40 group-hover:scale-110 transition-all duration-500 shadow-lg shadow-primary/10 border border-primary/10">
+                    <IconComponent className="w-10 h-10 text-primary group-hover:text-primary-dark group-hover:rotate-12 transition-all duration-500" />
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.description}</p>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-primary transition-colors duration-300">{feature.title}</h3>
+                  <p className="text-gray-600 leading-relaxed group-hover:text-gray-800 transition-colors duration-300">{feature.description}</p>
                 </motion.div>
               );
             })}
@@ -466,7 +498,7 @@ export default function HomeContent({ services }: HomeContentProps) {
       </section>
 
       {/* Section Témoignages */}
-      <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-20 bg-gradient-to-b from-gray-100 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial="initial"
@@ -475,7 +507,7 @@ export default function HomeContent({ services }: HomeContentProps) {
             variants={fadeInUp}
             className="text-center mb-16"
           >
-            <Badge className="mb-4 px-4 py-2 bg-yellow-100 text-yellow-800 border-yellow-200">
+            <Badge className="mb-4 px-4 py-2 bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/20 hover:border-secondary/30 transition-all duration-300">
               ⭐ Avis Clients
             </Badge>
             <h2 className="text-4xl lg:text-5xl font-serif font-bold text-gray-900 mb-6">
@@ -485,9 +517,9 @@ export default function HomeContent({ services }: HomeContentProps) {
               La satisfaction de nos clients est notre plus belle récompense. 
               Découvrez leurs témoignages authentiques.
             </p>
+          <FeaturedTestimonials />
           </motion.div>
 
-          <FeaturedTestimonials />
         </div>
       </section>
 
@@ -511,9 +543,8 @@ export default function HomeContent({ services }: HomeContentProps) {
             </h2>
             <p className="text-xl lg:text-2xl mb-12 max-w-3xl mx-auto opacity-90">
               Rejoignez plus de 2000 clients satisfaits et découvrez pourquoi 
-              CopHairStyle est le salon de référence à Paris.
+              {salonInfo.name} est le salon de référence à Paris.
             </p>
-
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
               <Link href={session ? "/booking" : "/auth/signin?callbackUrl=/booking"}>
                 <Button size="lg" className="bg-white text-primary hover:bg-gray-100 px-10 py-4 rounded-full text-lg font-semibold shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105">
@@ -521,18 +552,13 @@ export default function HomeContent({ services }: HomeContentProps) {
                   Réserver Votre Rendez-vous
                 </Button>
               </Link>
-              <div className="flex items-center space-x-4 text-white/80">
-                <div className="flex items-center space-x-2">
-                  <PhoneIcon className="w-5 h-5" />
-                  <span>+33 1 42 65 78 90</span>
-                </div>
-                <span>•</span>
+            <span>•</span>
                 <div className="flex items-center space-x-2">
                   <MapPinIcon className="w-5 h-5" />
-                  <span>Champs-Élysées, Paris</span>
+                  <span>{salonInfo.address}</span>
                 </div>
               </div>
-            </div>
+            
 
             {/* Garantie satisfaction */}
             <div className="inline-flex items-center space-x-3 bg-white/10 backdrop-blur-sm rounded-full px-6 py-3">

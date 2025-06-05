@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { StarIcon } from '@heroicons/react/24/solid';
 import { useRouter } from 'next/navigation';
+import { PremiumButton } from '@/components/ui/premium-button';
 
 interface Review {
   _id: string;
@@ -42,15 +43,6 @@ export default function FeaturedTestimonials() {
   return (
     <section className="py-16 bg-background-light luxury-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-serif font-bold text-primary">
-            Ce que nos clients disent
-          </h2>
-          <div className="w-20 h-1 bg-secondary mx-auto my-4"></div>
-          <p className="mt-4 text-lg text-gray-600">
-            Découvrez les expériences de nos clients satisfaits
-          </p>
-        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {reviews.slice(0, 3).map((review) => (
@@ -79,12 +71,11 @@ export default function FeaturedTestimonials() {
         </div>
 
         <div className="mt-16 mb-8 text-center">
-          <button
+          <PremiumButton
             onClick={() => router.push('/testimonials')}
-            className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-luxury text-primary bg-secondary hover:bg-secondary-light transition-colors hover:shadow-luxury-hover"
           >
             Voir tous les avis
-          </button>
+          </PremiumButton>
         </div>
       </div>
     </section>

@@ -34,7 +34,7 @@ export function PremiumButton({
 
   const content = (
     <>
-      {Icon && <Icon className="w-6 h-6 mr-2" />}
+      {Icon && <Icon className="w-12 h-6 mr-2" />}
       {children}
     </>
   );

@@ -6,6 +6,7 @@ import HairSalonBookingConfirmationEmail from '@/app/components/emails/HairSalon
 import HairSalonStaffNotificationEmail from '@/app/components/emails/HairSalonStaffNotification';
 import ServiceCompletedEmail from '@/app/components/emails/ServiceCompletedEmail';
 import { format } from 'date-fns';
+import { salonInfo } from '../config/info';
 
 // Configuration pour Nodemailer avec Gmail
 const createTransporter = () => {
@@ -168,12 +169,19 @@ export async function sendHairSalonBookingEmails(booking: any) {
   });
   
   try {
+    // Générer un numéro de confirmation unique
+    const confirmationNumber = `${salonInfo.name.toUpperCase().replace(/\s/g, '')}-${new Date().getFullYear()}-${booking._id.toString().slice(-6)}`;
+
     // Envoyer l'email au client
     console.log('📧 Préparation de l\'email pour le client:', booking.user.email);
     const clientEmailHtml = render(HairSalonBookingConfirmationEmail({
       booking,
       customerName: booking.user.name || 'Client',
-      customerEmail: booking.user.email
+      customerEmail: booking.user.email,
+      salonName: salonInfo.name,
+      salonAddress: salonInfo.address,
+      salonPhone: salonInfo.phoneDisplay,
+      confirmationNumber
     }));
 
     const clientEmailResult = await sendEmail({

@@ -91,7 +91,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#FFD700" />
         <meta name="msapplication-TileColor" content="#000000" />
       </head>
-      <body className="font-sans antialiased bg-black text-white">
+      <body className="font-sans antialiased bg-gray-50 text-gray-900">
         <Providers>
           <div className="min-h-screen flex flex-col">
             <Navbar />
@@ -104,9 +104,9 @@ export default function RootLayout({
             position="top-right"
             toastOptions={{
               style: {
-                background: '#1a1a1a',
-                color: '#ffffff',
-                border: '1px solid #FFD700',
+                background: '#ffffff',
+                color: '#1a1a1a',
+                border: '1px solid #d4af37',
               },
             }}
           />

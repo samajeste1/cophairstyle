@@ -14,12 +14,10 @@ import {
   CalendarDaysIcon
 } from '@heroicons/react/24/outline';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CategoryButton } from '@/components/ui/category-button';
 import { PremiumButton } from '@/components/ui/premium-button';
 import { LightboxButton } from '@/components/ui/lightbox-button';
-import Link from 'next/link';
 
 export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -142,7 +140,7 @@ export default function GalleryPage() {
             variants={stagger}
           >
             <motion.div variants={fadeInUp}>
-              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20">
+              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300">
                 <PhotoIcon className="w-4 h-4 mr-2" />
                 Galerie Premium
               </Badge>
@@ -223,7 +221,7 @@ export default function GalleryPage() {
                   className="group cursor-pointer"
                   onClick={() => setSelectedImage(image.id)}
                 >
-                  <Card className="card-premium border-secondary/20 overflow-hidden hover-lift">
+                  <Card className="bg-white border-gray-200 shadow-lg overflow-hidden hover-lift">
                     <div className="relative aspect-square overflow-hidden">
                       <Image
                         src={image.src}

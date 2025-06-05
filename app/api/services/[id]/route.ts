@@ -13,10 +13,8 @@ async function isAuthorized() {
 }
 
 // GET /api/services/[id] - Récupérer un service spécifique
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     await dbConnect();
     const service = await mongoose.models.Service.findById(params.id);
@@ -38,12 +36,10 @@ export async function GET(
 }
 
 // PUT /api/services/[id] - Modifier un service
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
-    if (!await isAuthorized()) {
+    if (!(await isAuthorized())) {
       console.log("Non autorisé - PUT service");
       return NextResponse.json(
         { error: 'Non autorisé' },
@@ -117,12 +113,10 @@ export async function PUT(
 }
 
 // DELETE /api/services/[id] - Supprimer un service
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
-    if (!await isAuthorized()) {
+    if (!(await isAuthorized())) {
       console.log("Non autorisé - DELETE service");
       return NextResponse.json(
         { error: 'Non autorisé' },

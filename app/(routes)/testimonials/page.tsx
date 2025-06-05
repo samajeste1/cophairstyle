@@ -144,7 +144,7 @@ export default function TestimonialsPage() {
             variants={stagger}
           >
             <motion.div variants={fadeInUp}>
-              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20">
+              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300">
                 <HeartIcon className="w-4 h-4 mr-2" />
                 Témoignages Clients
               </Badge>
@@ -164,7 +164,7 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      {/* Stats Section avec style premium et données dynamiques */}
+      {/* Stats Section avec style premium et données dynamiques - Cartes plus claires */}
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4">
           <motion.div
@@ -199,9 +199,9 @@ export default function TestimonialsPage() {
                   variants={fadeInUp}
                   className="text-center group"
                 >
-                  <Card className="card-premium border-primary/20 hover-lift bg-gradient-to-br from-white to-primary/5 hover:from-primary/5 hover:to-primary/10 transition-all duration-500">
+                  <Card className="card-premium border-gray-200 hover-lift bg-white hover:bg-gray-50 transition-all duration-500 shadow-lg hover:shadow-xl">
                     <CardContent className="p-6">
-                      <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:from-primary/30 group-hover:to-secondary/30 transition-all duration-300 shadow-lg shadow-primary/10">
+                      <div className="w-16 h-16 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:from-primary/20 group-hover:to-secondary/20 transition-all duration-300 shadow-md">
                         <Icon className="w-8 h-8 text-primary group-hover:text-primary-dark transition-colors duration-300" />
                       </div>
                       <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
@@ -219,7 +219,7 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      {/* Testimonials Grid - Dynamique */}
+      {/* Testimonials Grid - Dynamique avec cartes plus claires */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
           <motion.div
@@ -286,7 +286,7 @@ export default function TestimonialsPage() {
             </div>
           )}
 
-          {/* Reviews Grid */}
+          {/* Reviews Grid - Cartes plus claires */}
           {!loading && !error && reviews.length > 0 && (
             <motion.div
               initial="initial"
@@ -305,20 +305,20 @@ export default function TestimonialsPage() {
                     key={review._id}
                     variants={fadeInUp}
                   >
-                    <Card className="card-premium border-primary/20 hover-lift h-full bg-gradient-to-br from-white to-primary/5 hover:from-primary/5 hover:to-primary/10 transition-all duration-500">
+                    <Card className="card-premium border-gray-200 hover-lift h-full bg-white hover:bg-gray-50 transition-all duration-500 shadow-lg hover:shadow-xl">
                       <CardHeader>
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex items-center space-x-3">
-                            <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full flex items-center justify-center shadow-lg shadow-primary/10">
+                            <div className="w-12 h-12 bg-gradient-to-br from-primary/15 to-secondary/15 rounded-full flex items-center justify-center shadow-md border border-gray-100">
                               <span className="text-primary font-semibold text-sm">
                                 {initials}
                               </span>
                             </div>
                             <div>
-                              <CardTitle className="text-gray-900 text-lg">
+                              <CardTitle className="text-gray-900 text-lg font-semibold">
                                 {displayName}
                               </CardTitle>
-                              <CardDescription className="text-gray-600">
+                              <CardDescription className="text-gray-500 text-sm">
                                 {formatDate(review.createdAt)}
                               </CardDescription>
                             </div>
@@ -329,7 +329,7 @@ export default function TestimonialsPage() {
                                 key={i} 
                                 className={`w-4 h-4 ${
                                   i < review.rating 
-                                    ? 'text-secondary fill-current drop-shadow-sm' 
+                                    ? 'text-yellow-400 fill-current drop-shadow-sm' 
                                     : 'text-gray-300'
                                 }`} 
                               />
@@ -339,14 +339,14 @@ export default function TestimonialsPage() {
                       </CardHeader>
                       <CardContent>
                         <div className="relative">
-                          <QuoteIcon className="w-8 h-8 text-primary/30 absolute -top-2 -left-2" />
-                          <p className="text-gray-700 leading-relaxed mb-4 pl-6">
+                          <QuoteIcon className="w-8 h-8 text-primary/20 absolute -top-2 -left-2" />
+                          <p className="text-gray-700 leading-relaxed mb-4 pl-6 text-sm">
                             {review.comment}
                           </p>
                         </div>
                         {review.serviceName && (
-                          <div className="mt-4 pt-4 border-t border-primary/20">
-                            <Badge className="bg-gradient-to-r from-primary/20 to-secondary/20 text-primary border-primary/30 hover:from-primary/30 hover:to-secondary/30 transition-all duration-300">
+                          <div className="mt-4 pt-4 border-t border-gray-100">
+                            <Badge className="bg-gradient-to-r from-primary/10 to-secondary/10 text-primary border-primary/20 hover:from-primary/20 hover:to-secondary/20 transition-all duration-300 text-xs">
                               {review.serviceName}
                             </Badge>
                           </div>
@@ -361,7 +361,7 @@ export default function TestimonialsPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* CTA Section avec cartes plus claires */}
       <section className="py-20 bg-white">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <motion.div
@@ -401,7 +401,7 @@ export default function TestimonialsPage() {
               </PremiumButton>
             </div>
 
-            {/* Mini testimonial showcase - affiche les 3 derniers avis */}
+            {/* Mini testimonial showcase - affiche les 3 derniers avis avec cartes plus claires */}
             {!loading && reviews.length >= 3 && (
               <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
                 {reviews.slice(0, 3).map((review, index) => {
@@ -417,11 +417,11 @@ export default function TestimonialsPage() {
                       viewport={{ once: true }}
                       className="group"
                     >
-                      <Card className="card-premium border-primary/20 hover-lift bg-gradient-to-br from-white to-primary/5 hover:from-primary/5 hover:to-primary/10 transition-all duration-500">
+                      <Card className="card-premium border-gray-200 hover-lift bg-white hover:bg-gray-50 transition-all duration-500 shadow-lg hover:shadow-xl">
                         <CardContent className="p-6 text-center">
                           <div className="flex justify-center space-x-1 mb-3">
                             {[...Array(review.rating)].map((_, i) => (
-                              <StarIcon key={i} className="w-4 h-4 text-secondary fill-current drop-shadow-sm" />
+                              <StarIcon key={i} className="w-4 h-4 text-yellow-400 fill-current drop-shadow-sm" />
                             ))}
                           </div>
                           <p className="text-gray-700 text-sm mb-3 line-clamp-3">

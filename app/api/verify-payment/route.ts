@@ -7,7 +7,7 @@ import { ObjectId } from 'mongodb';
 import { DB_NAME } from '@/app/lib/config/database';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-01-27.acacia'
+  apiVersion: '2025-02-24.acacia'
 });
 
 export async function GET(request: NextRequest) {

@@ -8,6 +8,8 @@ import {
   Preview,
   Section,
   Text,
+  Row,
+  Column,
 } from '@react-email/components';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -28,12 +30,24 @@ interface EmailProps {
   };
   customerName: string;
   customerEmail: string;
+  salonName: string;
+  salonAddress: string;
+  salonPhone: string;
+  confirmationNumber: string;
 }
+
+const baseUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : 'http://localhost:3000';
 
 export default function HairSalonBookingConfirmationEmail({
   booking,
   customerName,
   customerEmail,
+  salonName,
+  salonAddress,
+  salonPhone,
+  confirmationNumber,
 }: EmailProps) {
   // Validation des données
   const safeBooking = {
@@ -72,10 +86,10 @@ export default function HairSalonBookingConfirmationEmail({
   return (
     <Html>
       <Head />
-      <Preview>Votre réservation chez CopHairstyle</Preview>
+      <Preview>Votre réservation chez {salonName}</Preview>
       <Body style={main}>
         <Container style={container}>
-          <Heading style={h1}>Réservation chez CopHairstyle</Heading>
+          <Heading style={h1}>Réservation chez {salonName}</Heading>
           
           <Text style={text}>
             Bonjour {customerName},
@@ -117,6 +131,27 @@ export default function HairSalonBookingConfirmationEmail({
             </Text>
           </Section>
 
+          <Section style={informationTable}>
+            <Row style={informationTableRow}>
+              <Column style={informationTableColumn}>
+                <Text style={informationTableLabel}>Adresse du salon</Text>
+                <Text style={informationTableValue}>{salonAddress}</Text>
+              </Column>
+            </Row>
+            
+            <Row style={informationTableRow}>
+              <Column style={informationTableColumn}>
+                <Text style={informationTableLabel}>Téléphone</Text>
+                <Text style={informationTableValue}>{salonPhone}</Text>
+              </Column>
+            </Row>
+          </Section>
+
+          <Section style={codeBox}>
+            <Text style={confirmationTitle}>Numéro de confirmation</Text>
+            <Text style={confirmationCode}>{confirmationNumber}</Text>
+          </Section>
+
           <Hr style={hr} />
 
           {safeBooking.status === 'pending' ? (
@@ -134,13 +169,13 @@ export default function HairSalonBookingConfirmationEmail({
           </Text>
 
           <Text style={text}>
-            À bientôt chez CopHairstyle !
+            À bientôt chez {salonName} !
           </Text>
 
           <Hr style={hr} />
 
           <Text style={footer}>
-            © {new Date().getFullYear()} CopHairstyle. Tous droits réservés.
+            © {new Date().getFullYear()} {salonName}. Tous droits réservés.
           </Text>
         </Container>
       </Body>
@@ -209,4 +244,49 @@ const footer = {
   fontSize: '14px',
   margin: '20px 0',
   textAlign: 'center' as const,
+};
+
+const informationTable = {
+  backgroundColor: '#f9f9f9',
+  padding: '20px',
+  borderRadius: '5px',
+  margin: '20px 0',
+};
+
+const informationTableRow = {
+  margin: '8px 0',
+};
+
+const informationTableColumn = {
+  width: '50%',
+};
+
+const informationTableLabel = {
+  color: '#4a5568',
+  fontSize: '16px',
+  fontWeight: 'bold',
+};
+
+const informationTableValue = {
+  color: '#4a5568',
+  fontSize: '16px',
+};
+
+const codeBox = {
+  backgroundColor: '#f9f9f9',
+  padding: '20px',
+  borderRadius: '5px',
+  margin: '20px 0',
+};
+
+const confirmationTitle = {
+  color: '#4a5568',
+  fontSize: '16px',
+  fontWeight: 'bold',
+  margin: '8px 0',
+};
+
+const confirmationCode = {
+  color: '#4a5568',
+  fontSize: '16px',
 }; 

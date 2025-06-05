@@ -182,10 +182,10 @@ export default function BookingForm() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
       <div className="relative py-20 px-4">
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black opacity-90"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-100 via-white to-gray-100"></div>
         <div className="relative max-w-4xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -196,11 +196,11 @@ export default function BookingForm() {
               <SparklesIcon className="w-4 h-4 mr-2" />
               Réservation Premium
             </Badge>
-            <h1 className="text-5xl md:text-6xl font-serif font-bold mb-6 bg-gradient-to-r from-white via-secondary to-accent bg-clip-text text-transparent">
+            <h1 className="text-5xl md:text-6xl font-serif font-bold mb-6 bg-gradient-to-r from-gray-900 via-secondary to-accent bg-clip-text text-transparent">
               Réservez Votre
               <span className="block text-secondary">Expérience Unique</span>
             </h1>
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Choisissez votre service premium et réservez votre créneau pour une expérience de coiffure d'exception
             </p>
           </motion.div>
@@ -216,13 +216,13 @@ export default function BookingForm() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <Card className="card-premium border-secondary/20">
+            <Card className="bg-white border-gray-200 shadow-lg">
               <CardHeader>
-                <CardTitle className="flex items-center text-2xl text-white">
+                <CardTitle className="flex items-center text-2xl text-gray-900">
                   <ScissorsIcon className="w-6 h-6 mr-3 text-secondary" />
                   Choisissez Votre Service Premium
                 </CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardDescription className="text-gray-600">
                   Sélectionnez le service qui correspond à vos attentes
                 </CardDescription>
               </CardHeader>
@@ -230,7 +230,7 @@ export default function BookingForm() {
                 {services.length === 0 ? (
                   <div className="text-center py-8">
                     <div className="animate-spin w-8 h-8 border-2 border-secondary border-t-transparent rounded-full mx-auto mb-4"></div>
-                    <p className="text-gray-400">Chargement des services...</p>
+                    <p className="text-gray-600">Chargement des services...</p>
                   </div>
                 ) : (
                   <div className="grid gap-4">
@@ -242,21 +242,21 @@ export default function BookingForm() {
                         className={`p-6 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
                           selectedService?._id === service._id
                             ? 'border-secondary bg-secondary/10 shadow-gold'
-                            : 'border-gray-700 hover:border-secondary/50 bg-gray-900/50'
+                            : 'border-gray-200 hover:border-secondary/50 bg-white hover:shadow-md'
                         }`}
                         onClick={() => setSelectedService(service)}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex-1">
                             <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="text-xl font-semibold text-white">{service.name}</h3>
+                              <h3 className="text-xl font-semibold text-gray-900">{service.name}</h3>
                               <Badge className="bg-secondary/20 text-secondary border-secondary/30">
                                 PREMIUM
                               </Badge>
                             </div>
-                            <p className="text-gray-300 mb-3">{service.description}</p>
+                            <p className="text-gray-600 mb-3">{service.description}</p>
                             <div className="flex items-center space-x-6 text-sm">
-                              <div className="flex items-center text-gray-400">
+                              <div className="flex items-center text-gray-500">
                                 <ClockIcon className="w-4 h-4 mr-1" />
                                 {service.duration} min
                               </div>
@@ -284,13 +284,13 @@ export default function BookingForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
             >
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-2xl text-white">
+                  <CardTitle className="flex items-center text-2xl text-gray-900">
                     <CalendarDaysIcon className="w-6 h-6 mr-3 text-secondary" />
                     Choisissez Votre Créneau
                   </CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-gray-600">
                     Sélectionnez la date et l'heure qui vous conviennent
                   </CardDescription>
                 </CardHeader>
@@ -311,13 +311,13 @@ export default function BookingForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
             >
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-2xl text-white">
+                  <CardTitle className="flex items-center text-2xl text-gray-900">
                     <CreditCardIcon className="w-6 h-6 mr-3 text-secondary" />
                     Mode de Paiement
                   </CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-gray-600">
                     Choisissez votre méthode de paiement préférée
                   </CardDescription>
                 </CardHeader>
@@ -331,17 +331,17 @@ export default function BookingForm() {
                         className={`p-4 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
                           selectedPaymentMethod === method
                             ? 'border-secondary bg-secondary/10 shadow-gold'
-                            : 'border-gray-700 hover:border-secondary/50 bg-gray-900/50'
+                            : 'border-gray-200 hover:border-secondary/50 bg-white hover:shadow-md'
                         }`}
                         onClick={() => setSelectedPaymentMethod(method)}
                       >
                         <div className="flex items-center space-x-3">
                           <div className={`p-2 rounded-lg ${
-                            selectedPaymentMethod === method ? 'bg-secondary text-black' : 'bg-gray-800 text-secondary'
+                            selectedPaymentMethod === method ? 'bg-secondary text-black' : 'bg-gray-100 text-secondary'
                           }`}>
                             {getPaymentMethodIcon(method)}
                           </div>
-                          <span className="font-medium text-white">{getPaymentMethodLabel(method)}</span>
+                          <span className="font-medium text-gray-900">{getPaymentMethodLabel(method)}</span>
                           {selectedPaymentMethod === method && (
                             <CheckCircleIcon className="w-5 h-5 text-secondary ml-auto" />
                           )}
@@ -363,9 +363,9 @@ export default function BookingForm() {
               className="space-y-6"
             >
               {/* Résumé de la réservation */}
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="flex items-center text-2xl text-white">
+                  <CardTitle className="flex items-center text-2xl text-gray-900">
                     <StarIcon className="w-6 h-6 mr-3 text-secondary" />
                     Résumé de Votre Réservation Premium
                   </CardTitle>
@@ -374,12 +374,12 @@ export default function BookingForm() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Service :</span>
-                        <span className="font-semibold text-white">{selectedService.name}</span>
+                        <span className="text-gray-600">Service :</span>
+                        <span className="font-semibold text-gray-900">{selectedService.name}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Date :</span>
-                        <span className="font-semibold text-white">
+                        <span className="text-gray-600">Date :</span>
+                        <span className="font-semibold text-gray-900">
                           {new Date(selectedDateTime.date).toLocaleDateString('fr-FR', { 
                             weekday: 'long', 
                             year: 'numeric', 
@@ -389,24 +389,24 @@ export default function BookingForm() {
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Horaire :</span>
-                        <span className="font-semibold text-white">
+                        <span className="text-gray-600">Horaire :</span>
+                        <span className="font-semibold text-gray-900">
                           {selectedDateTime.startTime} - {selectedDateTime.endTime}
                         </span>
                       </div>
                     </div>
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Durée :</span>
-                        <span className="font-semibold text-white">{selectedService.duration} minutes</span>
+                        <span className="text-gray-600">Durée :</span>
+                        <span className="font-semibold text-gray-900">{selectedService.duration} minutes</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Paiement :</span>
-                        <span className="font-semibold text-white">{getPaymentMethodLabel(selectedPaymentMethod)}</span>
+                        <span className="text-gray-600">Paiement :</span>
+                        <span className="font-semibold text-gray-900">{getPaymentMethodLabel(selectedPaymentMethod)}</span>
                       </div>
-                      <Separator className="bg-gray-700" />
+                      <Separator className="bg-gray-200" />
                       <div className="flex justify-between items-center">
-                        <span className="text-gray-400">Prix Total :</span>
+                        <span className="text-gray-600">Prix Total :</span>
                         <span className="text-3xl font-bold text-secondary">{selectedService.price}€</span>
                       </div>
                     </div>
@@ -415,10 +415,10 @@ export default function BookingForm() {
               </Card>
 
               {/* Notes pour le coiffeur */}
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
-                  <CardTitle className="text-xl text-white">Notes Personnalisées</CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardTitle className="text-xl text-gray-900">Notes Personnalisées</CardTitle>
+                  <CardDescription className="text-gray-500">
                     Partagez vos préférences ou informations importantes (optionnel)
                   </CardDescription>
                 </CardHeader>
@@ -426,7 +426,7 @@ export default function BookingForm() {
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="input-luxury w-full h-32 resize-none"
+                    className="w-full h-32 resize-none border-2 border-gray-200 rounded-xl p-4 focus:border-secondary focus:outline-none transition-colors bg-white text-gray-900"
                     placeholder="Ex: préférences de coiffure, allergies, demandes spéciales..."
                     maxLength={500}
                   />
@@ -465,7 +465,7 @@ export default function BookingForm() {
                   )}
                 </Button>
 
-                <p className="text-sm text-gray-400 mt-4 max-w-2xl mx-auto">
+                <p className="text-sm text-gray-600 mt-4 max-w-2xl mx-auto">
                   {selectedPaymentMethod === 'card' 
                     ? 'Vous allez être redirigé vers une page de paiement sécurisée. Votre réservation sera confirmée automatiquement après le paiement.'
                     : 'Votre demande sera examinée par notre équipe qui la confirmera dans les plus brefs délais. Vous recevrez une notification par email une fois la réservation confirmée.'}

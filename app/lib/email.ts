@@ -6,6 +6,7 @@ import HairSalonBookingConfirmationEmail from '../components/emails/HairSalonBoo
 import HairSalonStaffNotificationEmail from '../components/emails/HairSalonStaffNotification';
 import { BookingWithUser } from '../types/booking';
 import { format } from 'date-fns';
+import { salonInfo } from './config/info';
 
 interface EmailOptions {
   to: string;
@@ -146,17 +147,24 @@ export async function sendHairSalonBookingEmails(booking: any) {
   console.log('Préparation des emails pour la réservation:', booking._id);
   
   try {
+    // Générer un numéro de confirmation unique
+    const confirmationNumber = `${salonInfo.name.toUpperCase().replace(/\s/g, '')}-${new Date().getFullYear()}-${booking._id.toString().slice(-6)}`;
+
     // Envoyer l'email au client
     console.log('Préparation de l\'email pour le client:', booking.user.email);
     const clientEmailHtml = await render(HairSalonBookingConfirmationEmail({
       booking,
       customerName: booking.user.name || 'Client',
-      customerEmail: booking.user.email
+      customerEmail: booking.user.email,
+      salonName: salonInfo.name,
+      salonAddress: salonInfo.address,
+      salonPhone: salonInfo.phoneDisplay,
+      confirmationNumber
     }));
 
     await sendEmail({
       to: booking.user.email,
-      subject: 'Votre réservation chez Co\'phairstyle',
+      subject: `Votre réservation chez ${salonInfo.name}`,
       html: clientEmailHtml,
     });
 
@@ -177,7 +185,7 @@ export async function sendHairSalonBookingEmails(booking: any) {
 
     await sendEmail({
       to: process.env.STAFF_EMAIL,
-      subject: 'Nouvelle demande de réservation - Co\'phairstyle',
+      subject: `Nouvelle demande de réservation - ${salonInfo.name}`,
       html: staffEmailHtml,
     });
 

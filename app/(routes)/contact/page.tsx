@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { salonInfo } from '@/app/lib/config/info';
 import { 
   PhoneIcon,
   EnvelopeIcon,
@@ -25,30 +26,30 @@ export default function ContactPage() {
     {
       icon: PhoneIcon,
       title: "Téléphone",
-      value: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+33 1 23 45 67 89",
+      value: salonInfo.phoneDisplay,
       description: "Appelez-nous pour un rendez-vous",
-      href: `tel:${(process.env.NEXT_PUBLIC_PHONE_NUMBER || "+33 1 23 45 67 89").replace(/\D/g, '')}`
+      href: `tel:${salonInfo.phone}`
     },
     {
       icon: EnvelopeIcon,
       title: "Email",
-      value: process.env.NEXT_PUBLIC_SALON_EMAIL || "contact@cophairstyle.fr",
+      value: salonInfo.email,
       description: "Écrivez-nous vos questions",
-      href: `mailto:${process.env.NEXT_PUBLIC_SALON_EMAIL || "contact@cophairstyle.fr"}`
+      href: `mailto:${salonInfo.email}`
     },
     {
       icon: MapPinIcon,
       title: "Adresse",
-      value: process.env.NEXT_PUBLIC_SALON_ADDRESS || "123 Avenue des Champs-Élysées, 75008 Paris",
+      value: salonInfo.address,
       description: "Venez nous rendre visite",
       href: "#map"
     }
   ];
 
   const hours = [
-    { day: "Lundi - Vendredi", time: process.env.NEXT_PUBLIC_SALON_HOURS_MON_FRI || "9h00 - 19h00" },
-    { day: "Samedi", time: process.env.NEXT_PUBLIC_SALON_HOURS_SAT || "9h00 - 18h00" },
-    { day: "Dimanche", time: process.env.NEXT_PUBLIC_SALON_HOURS_SUN || "Fermé" }
+    { day: "Lundi - Vendredi", time: salonInfo.hours.monday_friday },
+    { day: "Samedi", time: salonInfo.hours.saturday },
+    { day: "Dimanche", time: salonInfo.hours.sunday }
   ];
 
   const advantages = [
@@ -90,7 +91,7 @@ export default function ContactPage() {
             variants={stagger}
           >
             <motion.div variants={fadeInUp}>
-              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20">
+              <Badge className="mb-6 px-4 py-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 transition-all duration-300">
                 <ChatBubbleBottomCenterTextIcon className="w-4 h-4 mr-2" />
                 Contactez-nous
               </Badge>
@@ -168,7 +169,7 @@ export default function ContactPage() {
                       viewport={{ once: true }}
                       className="group block"
                     >
-                      <Card className="card-premium border-secondary/20 hover-lift">
+                      <Card className="bg-white border-gray-200 shadow-lg hover-lift">
                         <CardContent className="p-6">
                           <div className="flex items-start space-x-4">
                             <div className="p-3 bg-secondary/10 rounded-lg group-hover:bg-secondary/20 transition-colors">
@@ -188,7 +189,7 @@ export default function ContactPage() {
               </div>
 
               {/* Horaires */}
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
                   <CardTitle className="text-2xl text-gray-900 flex items-center">
                     <ClockIcon className="w-6 h-6 mr-3 text-secondary" />
@@ -220,7 +221,7 @@ export default function ContactPage() {
               </Card>
 
               {/* Avantages */}
-              <Card className="card-premium border-secondary/20">
+              <Card className="bg-white border-gray-200 shadow-lg">
                 <CardHeader>
                   <CardTitle className="text-2xl text-gray-900 flex items-center">
                     <SparklesIcon className="w-6 h-6 mr-3 text-secondary" />

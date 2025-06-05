@@ -2,7 +2,8 @@ export const config = {
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY!,
     publicKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
-    apiVersion: '2025-01-27.acacia' as const,
+    apiVersion: '2025-02-24.acacia' as const,
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
   },
   auth: {
     google: {
