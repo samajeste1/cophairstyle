@@ -242,8 +242,8 @@ export default function HomeContent({ services }: HomeContentProps) {
               <div className="relative w-full h-[700px] rounded-3xl overflow-hidden shadow-2xl">
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent z-10"></div>
                 <Image
-                  src="/images/barber.jpg"
-                  alt={`Salon de coiffure ${salonInfo.name} - Intérieur moderne et élégant`}
+                  src="/images/hero-accueil.jpg"
+                  alt={`${salonInfo.name} - Tresses et coiffures premium`}
                   fill
                   className="object-cover"
                   priority

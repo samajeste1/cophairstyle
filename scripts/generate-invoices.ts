@@ -7,7 +7,7 @@ import { DB_NAME } from '../app/lib/config/database';
 config({ path: '.env.local' });
 
 // URI MongoDB - Utilisez celle de votre environnement ou spécifiez-la directement ici
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://samy:admin@first.c8mfp.mongodb.net/cophairstyle?retryWrites=true&w=majority&appName=first';
+const MONGODB_URI = process.env.MONGODB_URI || '';
 
 // Initialisation de Stripe
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {

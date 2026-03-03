@@ -71,6 +71,19 @@ const bookingSchema = new mongoose.Schema({
   paymentIntentId: {
     type: String
   },
+  stripeSessionId: {
+    type: String
+  },
+  stripePaymentId: {
+    type: String
+  },
+  confirmedAt: {
+    type: Date
+  },
+  emailsSent: {
+    type: Boolean,
+    default: false
+  },
   // Informations utilisateur au moment de la réservation
   user: {
     name: String,

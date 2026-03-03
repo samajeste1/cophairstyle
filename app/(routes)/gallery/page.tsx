@@ -25,63 +25,43 @@ export default function GalleryPage() {
 
   // Catégories de photos
   const categories = [
-    { id: 'all', name: 'Toutes', count: 24, icon: PhotoIcon },
-    { id: 'men', name: 'Coupes Homme', count: 8, icon: SparklesIcon },
-    { id: 'women', name: 'Coupes Femme', count: 10, icon: HeartIcon },
-    { id: 'color', name: 'Colorations', count: 6, icon: EyeIcon }
+    { id: 'all', name: 'Toutes', count: 4, icon: PhotoIcon },
+    { id: 'men', name: 'Tresses Homme', count: 4, icon: SparklesIcon },
   ];
 
-  // Photos de la galerie (remplacez par vos vraies photos)
   const galleryImages = [
     {
       id: 1,
-      src: '/images/barber.jpg',
-      alt: 'Coupe homme moderne',
+      src: '/images/salon-2.jpg',
+      alt: 'Tresses en salon',
       category: 'men',
-      title: 'Coupe Fade Moderne',
-      description: 'Dégradé parfait avec finition texturisée'
+      title: 'Tresses Diamant',
+      description: 'Motif losange réalisé en salon'
     },
     {
       id: 2,
-      src: '/images/barber.jpg',
-      alt: 'Coupe femme élégante',
-      category: 'women',
-      title: 'Bob Asymétrique',
-      description: 'Coupe tendance avec mouvement naturel'
+      src: '/images/salon-3.jpg',
+      alt: 'Tresses croisées vue dessus',
+      category: 'men',
+      title: 'Tresses Géométriques',
+      description: 'Tressage précis avec motif géométrique'
     },
     {
       id: 3,
-      src: '/images/barber.jpg',
-      alt: 'Coloration blonde',
-      category: 'color',
-      title: 'Balayage Californien',
-      description: 'Mèches naturelles effet soleil'
+      src: '/images/tresses-4.jpg',
+      alt: 'Tresses courtes',
+      category: 'men',
+      title: 'Tresses Courtes Texturées',
+      description: 'Style court avec tressage serré et texture'
     },
     {
       id: 4,
-      src: '/images/barber.jpg',
-      alt: 'Coupe homme classique',
+      src: '/images/salon-2.jpg',
+      alt: 'Réalisation en salon',
       category: 'men',
-      title: 'Coupe Classique',
-      description: 'Style intemporel et raffiné'
+      title: 'Création Sur Mesure',
+      description: 'Tressage personnalisé réalisé au salon'
     },
-    {
-      id: 5,
-      src: '/images/barber.jpg',
-      alt: 'Coupe femme longue',
-      category: 'women',
-      title: 'Coupe Dégradée',
-      description: 'Longueurs préservées avec volume'
-    },
-    {
-      id: 6,
-      src: '/images/barber.jpg',
-      alt: 'Coloration brune',
-      category: 'color',
-      title: 'Brunette Intense',
-      description: 'Couleur profonde et brillante'
-    },
-    // Ajoutez plus d'images selon vos besoins
   ];
 
   // Filtrer les images selon la catégorie

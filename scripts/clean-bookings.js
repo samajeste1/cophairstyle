@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const { format } = require('date-fns');
 
 // URI MongoDB directement dans le script
-const MONGODB_URI = "mongodb+srv://samy:admin@first.c8mfp.mongodb.net/cophairstyle?retryWrites=true&w=majority&appName=first";
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://admin:admin@first.c8mfp.mongodb.net/cophairstyle?retryWrites=true&w=majority&appName=first";
 
 // Connexion à MongoDB
 async function main() {

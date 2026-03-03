@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb';
+import { DB_NAME } from '@/app/lib/config/database';
 
 if (!process.env.MONGODB_URI) {
   throw new Error('Invalid/Missing environment variable: "MONGODB_URI"');
@@ -34,7 +35,7 @@ export async function connectToDatabase() {
   try {
     console.log('Tentative de connexion à la base de données...');
     const client = await clientPromise;
-    const db = client.db();
+    const db = client.db(DB_NAME);
     console.log('Connexion à la base de données réussie');
     
     // Afficher les collections disponibles pour le débogage

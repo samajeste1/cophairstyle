@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     }
 
     // Vérifier que l'utilisateur est un staff
-    const staffEmails = ['shadowytcontactpro@gmail.com', 'ait.samy91@gmail.com'];
+    const staffEmails = [process.env.STAFF_EMAIL || ''];
     if (!staffEmails.includes(session.user.email)) {
       return NextResponse.json(
         { error: 'Accès restreint au personnel' },

@@ -69,16 +69,6 @@ export const authOptions: NextAuthOptions = {
         }
 
         console.log('Utilisateur trouvé:', user ? 'oui' : 'non');
-        if (user) {
-          console.log('Email de l\'utilisateur:', user.email);
-          console.log('Email vérifié:', user.emailVerified ? 'oui' : 'non');
-          
-          // Vérifier si l'email est vérifié
-          if (!user.emailVerified) {
-            console.log('Email non vérifié pour:', user.email);
-            throw new Error("Veuillez vérifier votre email avant de vous connecter");
-          }
-        }
         
         if (!user) return null;
 

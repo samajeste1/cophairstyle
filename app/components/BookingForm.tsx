@@ -105,8 +105,8 @@ export default function BookingForm() {
       });
 
       if (!bookingResponse.ok) {
-        const error = await bookingResponse.json();
-        throw new Error(error.message || 'Erreur lors de la création de la réservation');
+        const errorData = await bookingResponse.json();
+        throw new Error(errorData.error || 'Erreur lors de la création de la réservation');
       }
 
       const bookingData = await bookingResponse.json();
@@ -130,8 +130,8 @@ export default function BookingForm() {
         });
 
         if (!paymentResponse.ok) {
-          const error = await paymentResponse.json();
-          throw new Error(error.message || 'Erreur lors de la création de la session de paiement');
+          const errorData = await paymentResponse.json();
+          throw new Error(errorData.error || 'Erreur lors de la création de la session de paiement');
         }
 
         const { sessionUrl } = await paymentResponse.json();
