@@ -20,7 +20,9 @@
       "Bash(git rm:*)",
       "Bash(cmd /c \"if exist nul echo EXISTS\")",
       "Bash(cmd /c \"dir /a nul\")",
-      "Bash(xxd:*)"
+      "Bash(xxd:*)",
+      "Bash(git remote:*)",
+      "Bash(git fetch:*)"
     ]
   }
 }
