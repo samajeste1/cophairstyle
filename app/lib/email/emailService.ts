@@ -5,9 +5,9 @@
 // de réservation avec un système de templates HTML personnalisés.
 // ============================================================================
 
-// Importation de nodemailer pour l'envoi d'emails via SMTP
+// Importation de la bibliothèque nodemailer qui permet d'envoyer des emails via le protocole SMTP
 import nodemailer from 'nodemailer';
-// Importation du template HTML de confirmation de réservation
+// Importation de la fonction qui génère le template HTML de confirmation de réservation
 import { getBookingConfirmationTemplate } from './templates/bookingConfirmation';
 
 // ============================================================================
@@ -23,15 +23,17 @@ import { getBookingConfirmationTemplate } from './templates/bookingConfirmation'
  *
  * @returns {nodemailer.Transporter} Le transporteur SMTP configuré
  */
+// Fonction fléchée qui crée et retourne un nouveau transporteur SMTP Gmail
 const createTransporter = () => {
+  // Création d'un transporteur nodemailer avec la configuration Gmail
   return nodemailer.createTransport({
-    // Utilisation du service Gmail (configuration SMTP préconfigurée)
+    // Utilisation du service prédéfini 'gmail' qui configure automatiquement host et port SMTP
     service: 'gmail',
-    // Identifiants d'authentification
+    // Objet contenant les identifiants d'authentification pour le serveur SMTP Gmail
     auth: {
-      // Adresse Gmail pour l'envoi
+      // Adresse Gmail utilisée pour l'envoi, récupérée depuis les variables d'environnement
       user: process.env.GMAIL_USER,
-      // Mot de passe d'application Gmail (pas le mot de passe du compte)
+      // Mot de passe d'application Gmail (généré dans les paramètres de sécurité Google, différent du mot de passe du compte)
       pass: process.env.GMAIL_APP_PASSWORD,
     },
   });
@@ -52,38 +54,41 @@ const createTransporter = () => {
  * @returns {Promise<{success: boolean, info?: object}>} Résultat de l'envoi
  * @throws {Error} Propage l'erreur si l'envoi échoue
  */
+// Fonction asynchrone exportée qui envoie un email de confirmation de réservation au client
 export async function sendBookingConfirmation(userEmail: string, customerName: string, booking: any) {
+  // Bloc try pour capturer les erreurs potentielles lors de l'envoi
   try {
-    // Log de la tentative d'envoi
+    // Affichage dans la console de l'adresse email du destinataire pour le suivi
     console.log('Tentative d\'envoi d\'email à:', userEmail);
 
-    // Création du transporteur SMTP à la demande
+    // Appel de la fonction de création du transporteur SMTP (création à la demande / lazy)
     const transporter = createTransporter();
 
-    // Configuration des options de l'email
+    // Configuration des options de l'email à envoyer
     const mailOptions = {
-      // Adresse de l'expéditeur (Gmail de l'application)
+      // Adresse de l'expéditeur : l'adresse Gmail de l'application récupérée depuis les variables d'environnement
       from: process.env.GMAIL_USER,
-      // Adresse du destinataire (le client)
+      // Adresse du destinataire : l'email du client passé en paramètre
       to: userEmail,
-      // Sujet de l'email
+      // Sujet / objet de l'email affiché dans la boîte de réception du client
       subject: 'Confirmation de votre réservation',
-      // Contenu HTML généré par le template
+      // Contenu HTML de l'email généré par le template avec les données de la réservation et le nom du client
       html: getBookingConfirmationTemplate({ booking, customerName }),
     };
 
-    // Envoi de l'email via le transporteur SMTP
+    // Envoi effectif de l'email via le transporteur SMTP et attente de la réponse
     const info = await transporter.sendMail(mailOptions);
 
-    // Log de succès avec les détails de l'envoi
+    // Affichage des informations de succès dans la console (identifiant du message, etc.)
     console.log('Email envoyé avec succès:', info);
 
-    // Retour succès avec les informations de l'envoi
+    // Retour d'un objet indiquant le succès avec les informations détaillées de l'envoi
     return { success: true, info };
+  // Bloc catch pour capturer et gérer les erreurs d'envoi
   } catch (error) {
-    // Log de l'erreur
+    // Affichage de l'erreur dans la console pour le diagnostic
     console.error('Erreur envoi email:', error);
-    // Propager l'erreur pour que l'appelant puisse la gérer
+    // Propagation de l'erreur vers l'appelant pour qu'il puisse la gérer à son niveau
     throw error;
   }
 }

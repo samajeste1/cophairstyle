@@ -9,15 +9,15 @@
 // Directive Next.js : ce composant s'exécute côté client (navigateur)
 'use client';
 
-// Importation des hooks React pour l'état et les effets de bord
+// Importation des hooks React : useState pour l'état local, useEffect pour les effets de bord
 import { useState, useEffect } from 'react';
-// Importation de Framer Motion pour les animations d'entrée
+// Importation de Framer Motion pour les animations d'entrée (fondu, glissement, zoom)
 import { motion } from 'framer-motion';
-// Importation du composant Button personnalisé
+// Importation du composant Button personnalisé avec gestion de l'état de chargement
 import Button from '@/app/components/ui/Button';
-// Importation du composant Link de Next.js pour la navigation
+// Importation du composant Link de Next.js pour la navigation côté client sans rechargement
 import Link from 'next/link';
-// Importation des hooks Next.js pour les paramètres d'URL et la navigation
+// Importation des hooks Next.js : useSearchParams pour le token d'URL, useRouter pour la redirection
 import { useSearchParams, useRouter } from 'next/navigation';
 
 // ============================================================================
@@ -33,20 +33,20 @@ import { useSearchParams, useRouter } from 'next/navigation';
 export const VerifyEmailContent = () => {
   // Hook pour accéder aux paramètres de recherche de l'URL (?token=...)
   const searchParams = useSearchParams();
-  // Hook pour la navigation programmatique (redirection)
+  // Hook pour la navigation programmatique (redirection vers la page de connexion)
   const router = useRouter();
   // Extraction du token de vérification depuis les paramètres d'URL
   const token = searchParams.get('token');
 
-  // État de chargement : true pendant l'appel API de vérification
+  // État de chargement : true pendant l'appel API de vérification (affiche un spinner)
   const [isLoading, setIsLoading] = useState(false);
   // État de vérification : true si l'email a été vérifié avec succès
   const [isVerified, setIsVerified] = useState(false);
-  // État d'erreur : message d'erreur si la vérification échoue
+  // État d'erreur : message d'erreur affiché si la vérification échoue
   const [error, setError] = useState('');
-  // État du message : message informatif à afficher à l'utilisateur
+  // État du message : message informatif à afficher à l'utilisateur (succès ou instruction)
   const [message, setMessage] = useState('');
-  // État de debug : données de réponse API (affiché uniquement en développement)
+  // État de debug : données de réponse API complètes (affichées uniquement en mode développement)
   const [debugInfo, setDebugInfo] = useState<any>(null);
 
   // ============================================================================
@@ -59,7 +59,7 @@ export const VerifyEmailContent = () => {
     if (token) {
       verifyEmail(token);
     } else {
-      // Si pas de token, afficher un message d'information
+      // Si pas de token dans l'URL, afficher un message d'information à l'utilisateur
       setMessage('Veuillez vérifier votre email en cliquant sur le lien qui vous a été envoyé.');
     }
   }, [token]); // Se re-déclenche si le token change
@@ -76,45 +76,45 @@ export const VerifyEmailContent = () => {
    * @param {string} token - Le token de vérification extrait de l'URL
    */
   const verifyEmail = async (token: string) => {
-    // Activer l'indicateur de chargement
+    // Activer l'indicateur de chargement (affiche le spinner)
     setIsLoading(true);
     // Réinitialiser les erreurs précédentes
     setError('');
 
     try {
-      // Log du token pour le debugging
+      // Log du token dans la console pour le debugging en développement
       console.log('Vérification du token:', token);
 
-      // Appel GET à l'API de vérification avec le token en paramètre
+      // Appel GET à l'API de vérification avec le token en paramètre de requête
       const response = await fetch(`/api/auth/verify-email?token=${token}`, {
-        method: 'GET',
+        method: 'GET', // Méthode HTTP GET pour la vérification
       });
 
-      // Parsing de la réponse JSON
+      // Parsing de la réponse JSON retournée par le serveur
       const data = await response.json();
-      // Stockage des données de debug (affichées uniquement en dev)
+      // Stockage des données de debug pour affichage conditionnel en développement
       setDebugInfo(data);
 
-      // Log de la réponse pour le debugging
+      // Log de la réponse complète dans la console pour le debugging
       console.log('Réponse de vérification:', data);
 
-      // Si la réponse n'est pas OK (status >= 400), lever une erreur
+      // Si la réponse HTTP n'est pas OK (status >= 400), lever une erreur avec le message du serveur
       if (!response.ok) {
         throw new Error(data.error || 'Une erreur est survenue lors de la vérification');
       }
 
-      // Marquer l'email comme vérifié
+      // Marquer l'email comme vérifié avec succès
       setIsVerified(true);
-      // Afficher le message de succès
+      // Afficher le message de succès retourné par l'API ou un message par défaut
       setMessage(data.message || 'Votre email a été vérifié avec succès!');
 
     } catch (error: any) {
-      // Log de l'erreur dans la console du navigateur
+      // Log de l'erreur dans la console du navigateur pour le debug
       console.error('Erreur lors de la vérification de l\'email:', error);
-      // Afficher le message d'erreur à l'utilisateur
+      // Afficher le message d'erreur dans la zone d'erreur du composant
       setError(error.message || 'Une erreur est survenue. Veuillez réessayer.');
     } finally {
-      // Désactiver l'indicateur de chargement dans tous les cas
+      // Désactiver l'indicateur de chargement dans tous les cas (succès ou erreur)
       setIsLoading(false);
     }
   };
@@ -124,6 +124,7 @@ export const VerifyEmailContent = () => {
    * Appelée quand l'utilisateur clique sur le bouton "Se connecter".
    */
   const handleSignIn = () => {
+    // Navigation programmatique vers la page de connexion
     router.push('/auth/signin');
   };
 
@@ -134,88 +135,91 @@ export const VerifyEmailContent = () => {
   // ============================================================================
 
   return (
-    // Conteneur pleine page centré verticalement et horizontalement
+    // Conteneur pleine page centré verticalement et horizontalement avec fond gris clair
     <div className="min-h-screen flex items-center justify-center relative bg-gray-50">
-      {/* Carte centrée avec largeur maximale */}
+      {/* Carte centrée avec largeur maximale de 448px (max-w-md) et marges latérales */}
       <div className="max-w-md w-full relative z-10 mx-4">
-        {/* Conteneur avec ombre et bordure */}
+        {/* Conteneur avec grande ombre portée et bordure arrondie */}
         <div className="relative shadow-2xl rounded-2xl border-2 border-black-500">
-          {/* Fond avec effet de flou (glassmorphism) */}
+          {/* Fond blanc semi-transparent avec effet de flou (glassmorphism) */}
           <div className="absolute inset-0 bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg"></div>
 
-          {/* Contenu principal avec padding et espacement */}
+          {/* Contenu principal avec padding de 32px et espacement vertical de 24px */}
           <div className="relative p-8 space-y-6">
-            {/* Animation d'entrée avec Framer Motion (fondu + glissement) */}
+            {/* Animation d'entrée avec Framer Motion : fondu + glissement vers le bas */}
             <motion.div
-              initial={{ opacity: 0, y: -20 }}   // État initial : invisible, décalé vers le haut
+              initial={{ opacity: 0, y: -20 }}   // État initial : invisible, décalé de 20px vers le haut
               animate={{ opacity: 1, y: 0 }}      // État final : visible, position normale
-              transition={{ duration: 0.5 }}       // Durée de l'animation : 0.5 secondes
+              transition={{ duration: 0.5 }}       // Durée de l'animation : 500 millisecondes
               className="text-center"
             >
-              {/* Titre de la page */}
+              {/* Titre de la page de vérification d'email */}
               <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
                 Vérification de l'email
               </h2>
 
-              {/* Spinner de chargement (affiché pendant l'appel API) */}
+              {/* Spinner de chargement : affiché uniquement pendant l'appel API */}
               {isLoading && (
                 <div className="mt-8 flex justify-center">
-                  {/* Cercle animé en rotation (spinner CSS) */}
+                  {/* Cercle animé en rotation continue (spinner CSS avec border-t-transparent) */}
                   <div className="w-12 h-12 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
               )}
 
-              {/* Message d'erreur (affiché si la vérification échoue) */}
+              {/* Zone d'erreur rouge : affichée si la vérification a échoué */}
               {error && (
                 <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-md">
+                  {/* Message d'erreur retourné par l'API */}
                   {error}
                 </div>
               )}
 
-              {/* Contenu principal (affiché quand le chargement est terminé et pas d'erreur) */}
+              {/* Contenu principal : affiché quand le chargement est terminé et qu'il n'y a pas d'erreur */}
               {!isLoading && !error && (
                 <div className="mt-4">
                   {isVerified ? (
-                    // Animation de succès (zoom + fondu)
+                    // Animation de succès : effet de zoom + fondu pour une apparition dynamique
                     <motion.div
-                      initial={{ scale: 0.8, opacity: 0 }}  // État initial : petit et invisible
+                      initial={{ scale: 0.8, opacity: 0 }}  // État initial : réduit à 80% et invisible
                       animate={{ scale: 1, opacity: 1 }}    // État final : taille normale et visible
-                      transition={{ duration: 0.5 }}         // Durée : 0.5 secondes
+                      transition={{ duration: 0.5 }}         // Durée de l'animation : 500 millisecondes
                       className="p-3 bg-green-100 text-green-700 rounded-md"
                     >
-                      {/* Icône de succès (coche verte SVG) */}
+                      {/* Icône de succès : coche verte en SVG centrée */}
                       <div className="flex justify-center mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          {/* Chemin SVG de la coche (checkmark) */}
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                       </div>
-                      {/* Message de succès */}
+                      {/* Message de succès de la vérification */}
                       <p className="text-lg font-medium">{message}</p>
-                      {/* Texte d'instruction pour la suite */}
+                      {/* Texte d'instruction indiquant à l'utilisateur qu'il peut maintenant se connecter */}
                       <p className="text-sm text-gray-600 mt-2">Vous pouvez maintenant vous connecter avec votre email et mot de passe.</p>
                     </motion.div>
                   ) : (
-                    // Message par défaut si pas encore vérifié
+                    // Message par défaut affiché si la vérification n'est pas encore terminée
                     <p className="text-gray-600 mt-2">
+                      {/* Affiche le message d'état ou "Vérification en cours..." par défaut */}
                       {message || 'Vérification en cours...'}
                     </p>
                   )}
                 </div>
               )}
 
-              {/* Informations de debug (visibles uniquement en mode développement) */}
+              {/* Informations de debug : visibles uniquement en mode développement (NODE_ENV=development) */}
               {debugInfo && process.env.NODE_ENV === 'development' && (
                 <div className="mt-4 p-3 bg-gray-100 text-gray-700 rounded-md text-left text-xs">
-                  {/* Affichage JSON formaté des données de debug */}
+                  {/* Affichage JSON formaté (avec indentation de 2 espaces) des données de réponse API */}
                   <pre>{JSON.stringify(debugInfo, null, 2)}</pre>
                 </div>
               )}
             </motion.div>
 
-            {/* Section des boutons d'action */}
+            {/* Section des boutons d'action en bas de la carte */}
             <div className="mt-6">
               {isVerified ? (
-                // Si vérifié : bouton de connexion
+                // Si la vérification a réussi : bouton de connexion rouge
                 <Button
                   onClick={handleSignIn}
                   className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700"
@@ -223,7 +227,7 @@ export const VerifyEmailContent = () => {
                   Se connecter
                 </Button>
               ) : (
-                // Si non vérifié : bouton de retour à l'accueil
+                // Si la vérification n'a pas réussi : bouton de retour à l'accueil gris
                 <Link href="/" passHref>
                   <Button className="w-full flex items-center justify-center bg-gray-600 hover:bg-gray-700">
                     Retour à l'accueil

@@ -20,7 +20,7 @@ import {
 } from '@react-email/components';
 
 // ============================================================================
-// INTERFACE DES PROPRIÉTÉS DU COMPOSANT
+// INTERFACE DES PROPRIETES DU COMPOSANT
 // ============================================================================
 
 /** Interface définissant les props requises par le composant VerificationEmail */
@@ -44,6 +44,7 @@ interface VerificationEmailProps {
  * @returns {JSX.Element} Le template HTML de l'email
  */
 export const VerificationEmail = ({ verificationUrl, userName }: VerificationEmailProps) => {
+  // Rendu JSX du template d'email de vérification
   return (
     // Racine HTML de l'email
     <Html>
