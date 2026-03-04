@@ -55,3 +55,9 @@ next-env.d.ts
 
 # OS
 Thumbs.db
+
+# Claude worktrees
+.claude/worktrees/
+
+# Windows reserved names
+nul

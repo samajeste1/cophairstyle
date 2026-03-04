@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev:*)",
+      "Bash(npm install:*)",
+      "Bash(ls:*)",
+      "Bash(copy:*)",
+      "Bash(npx tsc:*)",
+      "Bash(node scripts/verify-email-manual.mjs:*)",
+      "Bash(node -e:*)",
+      "Bash(del \"C:\\\\Users\\\\Bonya\\\\OneDrive\\\\Bureau\\\\cophairstyle\\\\scripts\\\\verify-email-manual.mjs\")",
+      "Bash(dir:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(gh repo create:*)",
+      "Bash(git pull:*)",
+      "Bash(git rebase:*)",
+      "Bash(git rm:*)",
+      "Bash(cmd /c \"if exist nul echo EXISTS\")",
+      "Bash(cmd /c \"dir /a nul\")",
+      "Bash(xxd:*)"
+    ]
+  }
+}
